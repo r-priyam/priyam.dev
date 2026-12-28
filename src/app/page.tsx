@@ -219,7 +219,7 @@ export default async function Home() {
 				<section
 					id="blogs"
 					aria-labelledby="blogs-title"
-					className="flex scroll-mt-[calc(var(--bar)*-1)] flex-col items-center px-6 pt-28 pb-20"
+					className="flex -scroll-mt-(--bar) flex-col items-center px-6 pt-28 pb-20"
 				>
 					<h2 id="blogs-title" className="w-(--content-width) heading">
 						My blogs
@@ -240,7 +240,7 @@ export default async function Home() {
 							}) => (
 								<article
 									key={slug}
-									className={`${styles.lift} flex w-full flex-col rounded-[2rem] border border-line bg-surface p-3 sm:not-only:w-[calc(50%-0.5rem)]`}
+									className={`${styles.lift} flex w-full flex-col rounded-4xl border border-line bg-surface p-3 sm:not-only:w-[calc(50%-0.5rem)]`}
 								>
 									<div className={styles.cover}>
 										{cover && (

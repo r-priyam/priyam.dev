@@ -118,13 +118,6 @@ export default async function BlogPost({ params }: PageProps<'/blogs/[slug]'>) {
 					>
 						<Body />
 					</div>
-					<p className="mt-10 text-copy leading-[1.6] text-ink-soft">
-						Got a tricky problem, or just want to talk shop?{' '}
-						<a href={`mailto:${site.email}`} className="link">
-							Say hi
-						</a>
-						.
-					</p>
 				</article>
 			</main>
 			<Footer />

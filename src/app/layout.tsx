@@ -25,8 +25,7 @@ export const metadata: Metadata = {
 };
 
 const themeScript = `try {
-	const theme = localStorage.getItem('theme');
-	if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+	if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
 } catch {}`;
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {

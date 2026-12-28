@@ -1,22 +1,13 @@
 @import 'tailwindcss';
 
-@custom-variant dark {
-	&:where([data-theme='dark'] *) {
-		@slot;
-	}
-	@media (prefers-color-scheme: dark) {
-		&:where(:root:not([data-theme]) *) {
-			@slot;
-		}
-	}
-}
+@custom-variant dark (&:where(:root:not([data-theme='light']) *));
 
 /* In em, so enlarged text counts too. */
 @custom-variant narrow (@media (width < 20em));
 @custom-variant roomy (@media (width >= 20em) and (height >= 30em));
 
 :root {
-	color-scheme: light dark;
+	color-scheme: dark;
 
 	--ink: light-dark(#161413, #f4f3f1);
 	--ink-soft: light-dark(#3b3a40, #b9b7bd);
@@ -50,8 +41,11 @@
 	color-scheme: light;
 }
 
-:root[data-theme='dark'] {
-	color-scheme: dark;
+/* Printers leave out the dark background, and light text would vanish on paper. */
+@media print {
+	:root {
+		color-scheme: light;
+	}
 }
 
 @theme inline {

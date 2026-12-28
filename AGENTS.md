@@ -15,7 +15,7 @@ Personal site: Next.js (App Router, static export), React, Tailwind CSS v4, Type
 - Server Components by default. Add `'use client'` only to the piece that needs the browser, never to a page.
 - Used once with no browser code: write it in the page. Used once in the browser: its own file in a `_folder` next to the page. Used by two or more pages: `src/components/`.
 - A component with its own CSS gets a folder holding both files. Use Tailwind first, and a CSS Module for animations and complex rules.
-- Colours are `light-dark()` tokens in `src/app/globals.css`. Do not hard-code theme colours in components.
+- Colours are `light-dark()` tokens in `src/app/globals.css`. Do not hard-code theme colours in components. The site is dark unless the visitor picks light; it does not follow the system.
 - Every animation needs a `prefers-reduced-motion` fallback that shows the final state.
 - Icons come from `@remixicon/react`. Do not add SVG files for icons.
 - Site details live in `src/lib/site.ts`.

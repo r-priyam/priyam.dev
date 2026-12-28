@@ -181,30 +181,24 @@ test('hovering the blog card lifts the card, and only its button lifts the butto
 	await expect(page).toHaveURL(/\/blogs\/[\w-]+$/);
 });
 
-test('theme choice survives a reload', async ({ page }) => {
+test('the site is dark until the visitor picks light, also after a reload', async ({ page }) => {
 	await page.emulateMedia({ colorScheme: 'light' });
 	await page.goto('/');
 	const toggle = page.getByRole('button', { name: 'Dark mode' });
-	await expect(toggle).toHaveAttribute('aria-pressed', 'false');
-	await toggle.click();
+	const scheme = () =>
+		page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
 	await expect(toggle).toHaveAttribute('aria-pressed', 'true');
-	await page.reload();
-	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-	await expect(toggle).toHaveAttribute('aria-pressed', 'true');
-});
+	expect(await scheme()).toBe('dark');
 
-test('switching back to the system theme follows the system again', async ({ page }) => {
-	await page.emulateMedia({ colorScheme: 'light' });
-	await page.goto('/');
-	const toggle = page.getByRole('button', { name: 'Dark mode' });
 	await toggle.click();
-	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-	await toggle.click();
-	await expect(page.locator('html')).not.toHaveAttribute('data-theme');
-	await page.emulateMedia({ colorScheme: 'dark' });
-	await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+	await expect(toggle).toHaveAttribute('aria-pressed', 'false');
 	await page.reload();
+	await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+	expect(await scheme()).toBe('light');
+
+	await toggle.click();
 	await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+	expect(await scheme()).toBe('dark');
 });
 
 test('the tagline is not left blank after scrolling away and back', async ({ page }) => {
@@ -352,10 +346,11 @@ test('sitemap, robots and security headers are served', async ({ request }) => {
 	expect(headers['content-security-policy']).toContain("frame-ancestors 'none'");
 });
 
-for (const colorScheme of ['light', 'dark'] as const) {
+for (const theme of ['light', 'dark']) {
 	for (const path of ['/', post]) {
-		test(`no accessibility problems on ${path} in ${colorScheme} mode`, async ({ page }) => {
-			await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+		test(`no accessibility problems on ${path} in ${theme} mode`, async ({ page }) => {
+			await page.emulateMedia({ reducedMotion: 'reduce' });
+			await page.addInitScript((value) => localStorage.setItem('theme', value), theme);
 			await page.goto(path);
 			expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 		});

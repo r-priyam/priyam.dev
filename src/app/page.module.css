@@ -268,14 +268,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
 	.ch {
-		animation:
-			type 1ms step-end var(--at) backwards,
-			wave 5s linear var(--wave-at) infinite;
-	}
-
-	/* Set by Escape. Motion that repeats needs a way to stop it. */
-	:global([data-still]) .ch {
-		animation-name: type;
+		animation: type 1ms step-end var(--at) backwards;
 	}
 
 	.ch::after {
@@ -289,6 +282,15 @@
 		background: var(--ink);
 		opacity: 0;
 		animation: caret var(--caret) step-end var(--at);
+	}
+}
+
+/* The shimmer never ends, so it only runs when DustType is there to stop it. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+	:global(:root:not([data-still])) .ch {
+		animation:
+			type 1ms step-end var(--at) backwards,
+			wave 5s linear var(--wave-at) infinite;
 	}
 }
 

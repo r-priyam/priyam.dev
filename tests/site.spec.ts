@@ -231,6 +231,42 @@ test('the headline shimmer repeats until Escape is pressed', async ({ page }) =>
 	}).toPass();
 });
 
+for (const way of ['Escape', 'click']) {
+	test(`${way} stops both animations, also after a visit to a post`, async ({ page }) => {
+		await page.goto('/');
+		const phrase = page.locator('[class$="_phrase"]');
+		const expectStill = async () => {
+			await expect(page.locator('[data-visible]')).not.toBeAttached();
+			await expect(phrase).toHaveText('people rely on.', { useInnerText: true });
+			await expect(page.locator('[class$="_ch"]').first()).toHaveCSS(
+				'animation-name',
+				/_type$/
+			);
+		};
+
+		await expect(page.locator('[data-visible]')).toBeAttached();
+		if (way === 'Escape') await page.keyboard.press('Escape');
+		else await phrase.click();
+		await expectStill();
+		await page.locator('#blogs h3 a').click();
+		await expect(page).toHaveURL(post);
+		await page.goBack();
+		await expectStill();
+	});
+}
+
+test.describe('without JavaScript', () => {
+	test.use({ javaScriptEnabled: false });
+
+	test('nothing repeats', async ({ page }) => {
+		await page.goto('/');
+		await expect(page.locator('[class$="_phrase"]')).toHaveText('people rely on.', {
+			useInnerText: true
+		});
+		await expect(page.locator('[class$="_ch"]').first()).toHaveCSS('animation-name', /_type$/);
+	});
+});
+
 test('Escape skips the tagline animation to its last phrase', async ({ page }) => {
 	await page.goto('/');
 	const tagline = page.locator('[data-visible]');

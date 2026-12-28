@@ -29,11 +29,11 @@
 }
 
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-	.idle > span {
+	:global(:root:not([data-still])) .idle > span {
 		display: none;
 	}
 
-	.idle::before {
+	:global(:root:not([data-still])) .idle::before {
 		content: attr(data-first);
 	}
 }

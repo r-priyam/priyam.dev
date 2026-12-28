@@ -6,8 +6,8 @@ import { blowAway } from './dust';
 
 import styles from './dust-type.module.css';
 
-// The phrases and the headline shimmer repeat for as long as the page is open. Motion over five seconds
-// needs a way to stop it: keep Escape and click working.
+// The phrases and the headline shimmer never end. Motion over five seconds needs a way to stop it: keep
+// Escape and click working.
 const HOLD_MS = 2000;
 // Shorter than the dust itself, so the next phrase starts while the last specks drift off.
 const DUST_MS = 1600;
@@ -42,13 +42,11 @@ function* play(phrases: string[]): Generator<Frame, never> {
 }
 
 /**
- * Turns each phrase to dust and types the next, over and over. Decorative: it is hidden from screen
- * readers, so put a static version of the sentence next to it. Escape, or a click on the phrase, stops
- * it on the last phrase and stops the headline shimmer too.
+ * Hidden from screen readers, so put a static version of the sentence next to it.
  */
 export function DustType({ phrases, delay = 0 }: Props) {
-	// Null until the animation starts. The CSS then picks what shows: the last phrase without
-	// JavaScript or with reduced motion, otherwise the first.
+	// Null while the animation is not running. The CSS then picks what shows: the first phrase if it is
+	// about to start, otherwise the last.
 	const [frame, setFrame] = useState<Frame | null>(null);
 	const root = useRef<HTMLSpanElement>(null);
 	const phrase = useRef<HTMLSpanElement>(null);
@@ -59,10 +57,11 @@ export function DustType({ phrases, delay = 0 }: Props) {
 	useEffect(() => {
 		const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 		const element = root.current;
-		if (reducedMotion.matches || !element) return;
+		const page = document.documentElement;
+		// Still set after a visit to a post and back.
+		if ('still' in page.dataset || reducedMotion.matches || !element) return;
 
-		const list = key.split('\n');
-		const frames = play(list);
+		const frames = play(key.split('\n'));
 		const listeners = new AbortController();
 		const { signal } = listeners;
 		let timer = 0;
@@ -116,25 +115,22 @@ export function DustType({ phrases, delay = 0 }: Props) {
 			clearTimeout(timer);
 			observer.disconnect();
 			listeners.abort();
+			clearDust();
+			setFrame(null);
 		}
 
 		function finish() {
-			document.documentElement.dataset.still = '';
+			page.dataset.still = '';
 			stop();
-			clearDust();
-			setFrame({ text: list.at(-1) ?? '', ms: 0 });
 		}
 
 		observer.observe(element);
 		document.addEventListener('visibilitychange', update, { signal });
 		document.addEventListener('keydown', (e) => e.key === 'Escape' && finish(), { signal });
 		element.addEventListener('click', finish, { signal });
-		reducedMotion.addEventListener('change', finish, { signal });
+		reducedMotion.addEventListener('change', stop, { signal });
 		update();
-		return () => {
-			stop();
-			clearDust();
-		};
+		return stop;
 	}, [key, delay]);
 
 	return (

@@ -257,7 +257,7 @@ export default async function Home() {
 										{series && (
 											<div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-ink-soft">
 												<p>
-													{series.name} · Part {series.part} of{' '}
+													{series.name} • Part {series.part} of{' '}
 													{series.parts}
 												</p>
 												<span aria-hidden="true" className="flex gap-1">
@@ -282,7 +282,7 @@ export default async function Home() {
 											{description}
 										</p>
 										<p className="mt-3 mb-6 text-sm text-ink-soft">
-											{published} · {minutes} min read
+											{published} • {minutes} min read
 										</p>
 										{/* A second link to the post, for the pointer only. */}
 										<PostLink

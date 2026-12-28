@@ -86,14 +86,17 @@ export default async function BlogPost({ params }: PageProps<'/blogs/[slug]'>) {
 						<div>
 							<p>
 								{/* oxlint-disable-next-line next/no-html-link-for-pages -- next/link would not move the Tab position */}
-								<a href="/#about" className="link">
+								<a
+									href="/#about"
+									className="font-medium text-ink decoration-accent decoration-[1.5px] underline-offset-4 hover:underline"
+								>
 									{site.name}
 								</a>{' '}
-								· <time dateTime={date}>{published}</time> · {minutes} min read
+								• <time dateTime={date}>{published}</time> • {minutes} min read
 							</p>
 							{series && (
 								<p>
-									{series.name} · Part {series.part} of {series.parts}
+									{series.name} • Part {series.part} of {series.parts}
 								</p>
 							)}
 						</div>

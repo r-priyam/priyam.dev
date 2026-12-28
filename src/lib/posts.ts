@@ -32,9 +32,9 @@ interface PostModule {
 }
 
 async function loadPost(slug: string) {
-	const [source, post] = await Promise.all([
+	const [source, post]: [string, PostModule] = await Promise.all([
 		readFile(path.join(folder, slug, 'post.mdx'), 'utf8'),
-		import(`../../content/blog/${slug}/post.mdx`) as Promise<PostModule>
+		import(`../../content/blog/${slug}/post.mdx`)
 	]);
 	const { default: Body, frontmatter, cover, coverSmall, share } = post;
 	const { hero, heroMedium, heroSmall } = post;

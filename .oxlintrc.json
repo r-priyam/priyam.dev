@@ -4,7 +4,7 @@
 	"jsPlugins": ["oxlint-tailwindcss"],
 	"settings": { "tailwindcss": { "entryPoint": "src/app/globals.css", "rootFontSize": 16 } },
 	"categories": { "correctness": "error", "suspicious": "error", "perf": "error" },
-	"options": { "reportUnusedDisableDirectives": "error" },
+	"options": { "typeAware": true, "reportUnusedDisableDirectives": "error" },
 	"rules": {
 		"eqeqeq": "error",
 		"no-console": ["error", { "allow": ["warn", "error"] }],
@@ -32,6 +32,7 @@
 		"tailwindcss/no-unnecessary-arbitrary-value": "error",
 		"tailwindcss/no-unnecessary-whitespace": "error",
 		"tailwindcss/prefer-scale-token": "error",
+		"typescript/consistent-return": "off",
 		"typescript/consistent-type-imports": "error",
 		"typescript/no-explicit-any": "error",
 		"unicorn/prefer-node-protocol": "error"

@@ -134,7 +134,7 @@ for (const path of ['/', post]) {
 		await expect(footer).toContainText(`© ${new Date().getFullYear()} ${site.name}`);
 		const hrefs = await footer
 			.getByRole('link')
-			.evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+			.evaluateAll((links) => links.map((a) => a.getAttribute('href') ?? ''));
 		expect(hrefs.toSorted()).toEqual(Object.values(site.social).toSorted());
 	});
 }

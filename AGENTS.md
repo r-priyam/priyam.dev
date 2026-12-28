@@ -7,7 +7,7 @@ Personal site: Next.js (App Router, static export), React, Tailwind CSS v4, Type
 - Never commit or push unless asked.
 - Commit messages follow Conventional Commits, plus a `post` type for blog content.
 - Run `pnpm check`, then `pnpm test`, before calling work done.
-- Use Serena for code navigation and edits. Its project config and memories are in `.serena/`.
+- Use Serena for code navigation and edits. Before writing code, read its `conventions_and_done` and `code_comments` memories, in `.serena/memories/`.
 - Use the latest version of every dependency.
 
 ## Conventions
@@ -15,10 +15,15 @@ Personal site: Next.js (App Router, static export), React, Tailwind CSS v4, Type
 - Server Components by default. Add `'use client'` only to the piece that needs the browser, never to a page.
 - Used once with no browser code: write it in the page. Used once in the browser: its own file in a `_folder` next to the page. Used by two or more pages: `src/components/`.
 - A component with its own CSS gets a folder holding both files. Use Tailwind first, and a CSS Module for animations and complex rules.
-- Colours are `light-dark()` tokens in `src/app/globals.css`. Do not hard-code theme colours in components.
+- Colours are `light-dark()` tokens in `src/app/globals.css`. Do not hard-code theme colours in components. The site is dark unless the visitor picks light; it does not follow the system.
 - Every animation needs a `prefers-reduced-motion` fallback that shows the final state.
 - Icons come from `@remixicon/react`. Do not add SVG files for icons.
 - Site details live in `src/lib/site.ts`.
+- Each post is a folder, `content/blog/<slug>/`, served at `/blogs/<slug>`. It holds `post.mdx` and the post's pictures. The frontmatter needs `title`, `description` and `date`. There is no `/blogs` index page: the home page lists the posts.
+- `post.mdx` exports its pictures: `cover` (1200 px) and `coverSmall` (960 px) for the card, `hero` (1536 px), `heroMedium` (1040 px) and `heroSmall` (800 px) for the top of the post, and `share` (1200 x 630, JPEG) for the link preview. All are optional. `heroAlt` in the frontmatter describes the hero and `share`, and the build fails without it when either exists.
+- Headings, links and buttons that repeat across pages use the `heading`, `link` and `button` utilities in `globals.css`.
+- The menu stays on screen only when there is room (`roomy`), and moves above the content when it needs more than one line (`narrow`). Both variants, and `--bar`, the height the menu covers, are in `globals.css`.
+- Use a plain `<img>` with `width` and `height`. `next/image` cannot resize in a static export.
 
 ## Gotchas
 

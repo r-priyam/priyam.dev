@@ -1,0 +1,82 @@
+---
+title: I failed three papers in my first year of college. Then I started building.
+description: Building a Discord bot for Clash of Clans is where my computer science degree started making sense, and it helped me get my first internship.
+date: 2026-12-29
+series:
+    name: Who I am as an engineer
+    part: 1
+    parts: 4
+heroAlt: Illustration of a student at a desk late at night, building a chat bot on a laptop, with exam papers pushed aside and a parent's shadow in the doorway.
+---
+
+import bot from './bot.webp';
+
+export { default as cover } from './cover.webp';
+export { default as coverSmall } from './cover-small.webp';
+export { default as hero } from './hero.webp';
+export { default as heroMedium } from './hero-medium.webp';
+export { default as heroSmall } from './hero-small.webp';
+export { default as share } from './share.jpg';
+
+I failed two papers in my first semester of college and one more in my second.
+
+I didn't have to repeat the year. I got what we call a _reappear_: you didn't earn the marks, so you get another chance to sit the exam and finish the subject off. I cleared the first two and came home. Then COVID happened, in March 2020. The next result came online, in the college application, while I was at home. I had to reappear again.
+
+I had joined a B.Tech in Computer Science in 2019 because I loved computers. I was the kid who took everyone's phone to play games on it. Now I was failing the degree I had picked out of interest, and I kept asking myself: _am I even suitable for this?_
+
+Part of the reason I was failing was that I was still recovering from an earlier part of my life. That's a story for another day, and I might write about it when the time feels right.
+
+## A game got me building
+
+Near the end of that second semester I was studying C++, and I never liked it. Weird syntax. (It's also why I still haven't learned Rust, another programming language. It's been on my list for 5 years, but that syntax… And do I even have to, in this AI age? Haha.) So I went back to Python, which I had first touched in 2017.
+
+I was also playing a lot of Clash of Clans. I still do. There's a website, [Clash of Stats](https://www.clashofstats.com/), where players go to look up trophies and all sorts of numbers, and I had one question about it: _how do you build that?_
+
+The game lets outside programs ask for its data. I was already on Discord, the chat app, which lets you add your own bots. So I started making a bot that could sit in a chat and answer questions about the game.
+
+The first thing I looked up was my own player information. The bot fetched it, and I loved it.
+
+<figure>
+	<img
+		src={bot.src}
+		width={bot.width}
+		height={bot.height}
+		loading="lazy"
+		alt="A Discord message from Clash Freak Test showing a Clash of Clans player's trophies, clan, attack wins and labels, dated 13 December 2020."
+	/>
+	<figcaption>Clash Freak in December 2020.</figcaption>
+</figure>
+
+## Every day, all day
+
+I called it Clash Freak, and it was my first big Python project. People looking for a Clash of Clans bot found it in the Discord listings. By the time I shut it down, it was in **1,300 servers**, which is Discord's word for communities.
+
+I had Sentry, a tool that tracks errors in your code and tells you about them, thanks to GitHub's student plan. It helped me fix stuff, and it was my introduction to observability and alerting: knowing what your system is doing, and hearing about it when something goes wrong.
+
+There was no AI to ask back then. You read the documentation, looked at the sample data, and spent the time figuring out how this works, then how that works.
+
+I was on my laptop for 14 to 15 hours a day, every day. I got dark circles under my eyes. My parents knew about my exams, and what they could see was their kid playing games and staring at a laptop all day. They were worried. How was that going to work? Was I just going to do this my whole life? What would happen to my future?
+
+## Then college started making sense
+
+From the third semester, the subjects started making sense, because **I was learning them by building**. The bot needed a database, so I learned databases. It needed networking, so I learned that too. Its website taught me React and Vue. There were passwords and keys to protect, so I had to learn security.
+
+I cleared college.
+
+For me, experience is how long you've been doing something, professionally or not. You can lift a weight at a powerlifting competition or you can lift it in a gym. In the competition there is a judge. In the gym there is just you. It's the same weight.
+
+Later, [SteelEye](https://www.steel-eye.com/), now [RegSensus](https://www.regsensus.com/), was hiring interns and wanted someone dedicated to Python. In the interview they asked me to show my hands-on experience with Python and how much I could do. I showed them Clash Freak, and I was hired as a Data Engineering Intern. It was my college internship placement, and my parents were very happy. I had to take the bot down, because I couldn't manage both. I still work there today, and I'll write about that journey in the next post.
+
+The code is on GitHub if you want to look: [Clash Freak](https://github.com/r-priyam/ClashFreak), in Python, and [Goblin](https://github.com/r-priyam/goblin), a personal Clash of Clans bot I wrote in TypeScript.
+
+## If you failed something today
+
+That failure is not set in stone. Keep exploring, and keep checking where your interests are. **Just keep doing something**, because if you sit silently, the failure overcrowds your brain and then you can't do anything at all.
+
+## Upcoming posts
+
+This was the first of four posts about how I got here. The other three will be:
+
+- **Part 2:** going from intern to full-time, and learning to work on real systems
+- **Part 3:** becoming a senior engineer, then staff: what changed & what didn't
+- **Part 4:** what being a staff engineer actually feels like

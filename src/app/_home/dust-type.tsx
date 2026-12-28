@@ -2,73 +2,71 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import styles from './strike-type.module.css';
+import { blowAway } from './dust';
 
-// Five phrases play in about eleven seconds. Motion over five seconds needs a way to stop it: keep
+import styles from './dust-type.module.css';
+
+// The phrases and the headline shimmer never end. Motion over five seconds needs a way to stop it: keep
 // Escape and click working.
-const HOLD_MS = 900;
-const STRIKE_MS = 400;
-const STRIKE_HOLD_MS = 250;
-const DELETE_MS = 30;
+const HOLD_MS = 2000;
+// Shorter than the dust itself, so the next phrase starts while the last specks drift off.
+const DUST_MS = 1600;
 const TYPE_MS = 65;
 const TYPE_JITTER_MS = 25;
-const CARET_LINGER_MS = 2000;
 
 interface Props {
 	phrases: string[];
-	suffix?: string;
 	delay?: number;
 }
 
 interface Frame {
 	text: string;
-	struck?: boolean;
+	dust?: boolean;
 	caret?: boolean;
 	ms: number;
 }
 
-function* play(phrases: string[]): Generator<Frame, void> {
-	let current = phrases[0] ?? '';
-	yield { text: current, caret: true, ms: HOLD_MS };
+function* play(phrases: string[]): Generator<Frame, never> {
+	yield { text: phrases[0] ?? '', caret: true, ms: HOLD_MS };
 
-	for (const [i, next] of phrases.entries()) {
-		if (i === 0) continue;
+	for (let i = 1; ; i++) {
+		const next = phrases[i % phrases.length] ?? '';
 
-		yield { text: current, struck: true, caret: true, ms: STRIKE_MS + STRIKE_HOLD_MS };
-		for (let n = current.length - 1; n >= 0; n--) {
-			yield { text: current.slice(0, n), struck: true, caret: true, ms: DELETE_MS };
-		}
+		yield { text: '', dust: true, ms: DUST_MS };
 
-		const rest = i === phrases.length - 1 ? CARET_LINGER_MS : HOLD_MS;
 		for (let n = 1; n <= next.length; n++) {
 			const typing = TYPE_MS + (Math.random() * 2 - 1) * TYPE_JITTER_MS;
-			yield { text: next.slice(0, n), caret: true, ms: n === next.length ? rest : typing };
+			yield { text: next.slice(0, n), caret: true, ms: n === next.length ? HOLD_MS : typing };
 		}
-		current = next;
 	}
-
-	yield { text: current, ms: 0 };
 }
 
 /**
- * Strikes out each phrase and types the next. Decorative: it is hidden from screen readers, so put a
- * static version of the sentence next to it. Escape, or a click on the phrase, skips to the end.
+ * Hidden from screen readers, so put a static version of the sentence next to it.
  */
-export function StrikeType({ phrases, suffix = '', delay = 0 }: Props) {
-	// Null until the animation starts. The CSS then picks what shows: the last phrase without
-	// JavaScript or with reduced motion, otherwise the first.
+export function DustType({ phrases, delay = 0 }: Props) {
+	// Null while the animation is not running. The CSS then picks what shows: the first phrase if it is
+	// about to start, otherwise the last.
 	const [frame, setFrame] = useState<Frame | null>(null);
 	const root = useRef<HTMLSpanElement>(null);
+	const phrase = useRef<HTMLSpanElement>(null);
+	const canvas = useRef<HTMLCanvasElement>(null);
 	// A string, so a parent that passes a new array on each render does not restart the animation.
 	const key = phrases.join('\n');
 
 	useEffect(() => {
 		const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 		const element = root.current;
-		if (reducedMotion.matches || !element) return;
+		const page = document.documentElement;
+		// Still set after a visit to a post and back.
+		if ('still' in page.dataset || !element) return;
+		// Without this, turning reduced motion off later would start a shimmer that nothing can stop.
+		if (reducedMotion.matches) {
+			page.dataset.still = '';
+			return;
+		}
 
-		const list = key.split('\n');
-		const frames = play(list);
+		const frames = play(key.split('\n'));
 		const listeners = new AbortController();
 		const { signal } = listeners;
 		let timer = 0;
@@ -76,6 +74,8 @@ export function StrikeType({ phrases, suffix = '', delay = 0 }: Props) {
 		let startedAt = 0;
 		let running = false;
 		let onScreen = true;
+		let dusting = false;
+		let clearDust = () => {};
 
 		function start() {
 			startedAt = performance.now();
@@ -83,11 +83,12 @@ export function StrikeType({ phrases, suffix = '', delay = 0 }: Props) {
 		}
 
 		function advance() {
-			const { done, value } = frames.next();
-			if (done) {
-				stop();
-				return;
+			const { value } = frames.next();
+			if (value.dust && phrase.current && canvas.current) {
+				clearDust();
+				clearDust = blowAway(phrase.current, canvas.current);
 			}
+			dusting = value.dust ?? false;
 			setFrame(value);
 			remaining = value.ms;
 			start();
@@ -102,6 +103,11 @@ export function StrikeType({ phrases, suffix = '', delay = 0 }: Props) {
 			} else {
 				clearTimeout(timer);
 				remaining = Math.max(remaining - (performance.now() - startedAt), 0);
+				// The dust cannot pause, so waiting for it later would show an empty line.
+				if (dusting) {
+					clearDust();
+					remaining = 0;
+				}
 			}
 		}
 
@@ -114,11 +120,13 @@ export function StrikeType({ phrases, suffix = '', delay = 0 }: Props) {
 			clearTimeout(timer);
 			observer.disconnect();
 			listeners.abort();
+			clearDust();
+			setFrame(null);
 		}
 
 		function finish() {
+			page.dataset.still = '';
 			stop();
-			setFrame({ text: list.at(-1) ?? '', ms: 0 });
 		}
 
 		observer.observe(element);
@@ -131,14 +139,10 @@ export function StrikeType({ phrases, suffix = '', delay = 0 }: Props) {
 	}, [key, delay]);
 
 	return (
-		<span ref={root} className={styles['strike-type']} aria-hidden="true">
-			<span className={styles.sizer} data-text={`${phrases.at(-1)}${suffix}`} />
+		<span ref={root} className={styles['dust-type']} aria-hidden="true">
+			<span className={styles.sizer} data-text={phrases.at(-1)} />
 			<span className={styles.live}>
-				<span
-					className={styles.phrase}
-					data-struck={frame?.struck || undefined}
-					style={{ '--strike': `${STRIKE_MS}ms` }}
-				>
+				<span ref={phrase} className={styles.phrase}>
 					{frame ? (
 						frame.text
 					) : (
@@ -147,9 +151,11 @@ export function StrikeType({ phrases, suffix = '', delay = 0 }: Props) {
 						</span>
 					)}
 				</span>
-				{suffix}
-				<span className={styles.caret} data-visible={frame?.caret || undefined} />
+				{!frame?.dust && (
+					<span className={styles.caret} data-visible={frame?.caret || undefined} />
+				)}
 			</span>
+			<canvas ref={canvas} className={styles.dust} />
 		</span>
 	);
 }

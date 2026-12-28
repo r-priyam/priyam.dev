@@ -3,34 +3,27 @@
 import { RiMoonLine, RiSunLine } from '@remixicon/react';
 import { useSyncExternalStore } from 'react';
 
-const systemDark = () => matchMedia('(prefers-color-scheme: dark)');
-
-const isDark = () =>
-	(document.documentElement.dataset.theme ?? (systemDark().matches ? 'dark' : 'light')) ===
-	'dark';
+const isDark = () => document.documentElement.dataset.theme !== 'light';
 
 function subscribe(onChange: () => void) {
-	const query = systemDark();
 	const observer = new MutationObserver(onChange);
-	query.addEventListener('change', onChange);
 	observer.observe(document.documentElement, { attributeFilter: ['data-theme'] });
-	return () => {
-		query.removeEventListener('change', onChange);
-		observer.disconnect();
-	};
+	return () => observer.disconnect();
 }
 
 let latest: ViewTransition | undefined;
 
 function switchTheme() {
 	const root = document.documentElement;
-	const theme = isDark() ? 'light' : 'dark';
+	const toLight = isDark();
 	const apply = () => {
-		root.dataset.theme = theme;
+		if (toLight) root.dataset.theme = 'light';
+		else delete root.dataset.theme;
 	};
 
 	try {
-		localStorage.setItem('theme', theme);
+		if (toLight) localStorage.setItem('theme', 'light');
+		else localStorage.removeItem('theme');
 	} catch {
 		// Storage is blocked: the choice lasts until the page is closed.
 	}
@@ -52,12 +45,11 @@ function switchTheme() {
 }
 
 export function ThemeToggle() {
-	const dark = useSyncExternalStore(subscribe, isDark, () => false);
+	const dark = useSyncExternalStore(subscribe, isDark, () => true);
 
 	return (
 		<button
 			type="button"
-			aria-label="Dark mode"
 			title="Dark mode"
 			aria-pressed={dark}
 			onClick={switchTheme}

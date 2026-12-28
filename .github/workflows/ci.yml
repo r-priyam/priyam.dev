@@ -43,22 +43,14 @@ jobs:
 
       - run: pnpm check
 
-      - name: Get Playwright version
-        id: playwright
-        run: echo "version=$(pnpm exec playwright --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
-      # Downloads nothing on a cache hit, but the system libraries are needed every time.
-      - name: Install test browsers
-        run: pnpm exec playwright install --with-deps --only-shell chromium webkit
+      # The runner already has every system library that Chromium needs.
+      - run: pnpm exec playwright install --only-shell chromium
       - run: pnpm test
 
       - name: Check internal links
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: --offline --include-fragments --root-dir ${{ github.workspace }}/out 'out/**/*.html'
+          args: --offline --include-fragments --index-files index.html,. --fallback-extensions html --root-dir ${{ github.workspace }}/out 'out/**/*.html'
       - name: Check external links (warning only)
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:

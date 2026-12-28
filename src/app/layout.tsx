@@ -9,7 +9,11 @@ export const metadata: Metadata = {
 	metadataBase: new URL(site.url),
 	title: { default: `${site.name} — ${site.role}`, template: `%s — ${site.name}` },
 	description: site.description,
-	alternates: { canonical: './' },
+	authors: { name: site.name, url: site.url },
+	alternates: {
+		canonical: './',
+		types: { 'application/rss+xml': [{ url: '/rss.xml', title: site.name }] }
+	},
 	icons: { icon: '/favicon.svg', apple: '/apple-touch-icon.png' },
 	openGraph: {
 		type: 'website',
@@ -21,14 +25,18 @@ export const metadata: Metadata = {
 };
 
 const themeScript = `try {
-	const theme = localStorage.getItem('theme');
-	if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+	if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
 } catch {}`;
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
 	return (
 		// The theme script changes this element before React starts.
-		<html lang="en" className={GeistSans.variable} suppressHydrationWarning>
+		<html
+			lang="en"
+			className={GeistSans.variable}
+			data-scroll-behavior="smooth"
+			suppressHydrationWarning
+		>
 			<head>
 				<script dangerouslySetInnerHTML={{ __html: themeScript }} />
 			</head>

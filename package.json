@@ -10,16 +10,20 @@
 		"format:check": "oxfmt --check",
 		"lint": "oxlint --deny-warnings",
 		"typecheck": "next typegen && tsc --noEmit",
-		"check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm build",
+		"check": "pnpm format:check && pnpm typecheck && pnpm lint && pnpm build",
 		"prepare": "lefthook install",
 		"test": "playwright test"
 	},
 	"dependencies": {
+		"@mdx-js/loader": "^3.1.1",
+		"@next/mdx": "^16.5.3",
 		"@remixicon/react": "^4.9.0",
 		"geist": "^1.10.0",
 		"next": "^16.5.3",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1",
+		"remark-frontmatter": "^5.0.0",
+		"remark-mdx-frontmatter": "^6.0.0",
 		"tailwindcss": "^4.3.5"
 	},
 	"devDependencies": {
@@ -28,12 +32,15 @@
 		"@commitlint/config-conventional": "^21.3.0",
 		"@playwright/test": "^1.66.1",
 		"@tailwindcss/postcss": "^4.3.5",
+		"@types/mdx": "^2.0.14",
 		"@types/node": "^26.6.12",
 		"@types/react": "^19.3.4",
 		"@types/react-dom": "^19.3.0",
 		"lefthook": "^2.3.3",
 		"oxfmt": "^0.84.0",
 		"oxlint": "^1.99.0",
+		"oxlint-tailwindcss": "^1.18.0",
+		"oxlint-tsgolint": "^7.1.2000",
 		"typescript": "^7.1.2",
 		"wrangler": "^4.177.0"
 	},

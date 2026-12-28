@@ -3,6 +3,8 @@ import { expect, test } from '@playwright/test';
 
 import { site } from '../src/lib/site';
 
+const post = '/blogs/failed-three-papers-started-building';
+
 test('home page has its share tags and no script errors', async ({ page }) => {
 	const errors: Error[] = [];
 	page.on('pageerror', (error) => errors.push(error));
@@ -16,24 +18,288 @@ test('home page has its share tags and no script errors', async ({ page }) => {
 	expect(errors).toEqual([]);
 });
 
+test('the next section shows below the hero', async ({ page }) => {
+	await page.goto('/');
+	await expect(page.locator('#about h2')).toBeInViewport();
+});
+
 test('navigation follows the section on screen', async ({ page }) => {
 	await page.goto('/');
 	const about = page.getByRole('navigation').getByRole('link', { name: 'About me' });
 	await about.click();
 	await expect(about).toHaveAttribute('aria-current', 'location');
-	await expect(page.getByRole('heading', { level: 2 })).toBeInViewport();
+	await expect(page.locator('#about h2')).toBeInViewport();
 });
 
-test('theme choice survives a reload', async ({ page }) => {
+test('the address follows the section on screen without adding history', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.goto('/');
+	const entries = await page.evaluate(() => history.length);
+	const scrollTo = (id: string) =>
+		page.evaluate((target) => document.getElementById(target)?.scrollIntoView(), id);
+	await scrollTo('about');
+	await expect(page).toHaveURL('/#about');
+	await scrollTo('blogs');
+	await expect(page).toHaveURL('/#blogs');
+	await scrollTo('home');
+	await expect(page).toHaveURL('/');
+	expect(await page.evaluate(() => history.length)).toBe(entries);
+});
+
+test('opening a post after scrolling keeps its address clean', async ({ page }) => {
+	await page.goto('/');
+	await page.evaluate(() => document.getElementById('blogs')?.scrollIntoView());
+	await expect(page).toHaveURL('/#blogs');
+	await page.locator('#blogs h3 a').click();
+	await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
+	await page.waitForTimeout(600);
+	await expect(page).toHaveURL(post);
+});
+
+test('a post opens on a slow connection right after scrolling', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.route(/\.txt/, async (route) => {
+		await new Promise((resolve) => setTimeout(resolve, 600));
+		await route.continue();
+	});
+	await page.goto('/');
+	await page.evaluate(() => {
+		document.getElementById('blogs')?.scrollIntoView();
+		document.querySelector<HTMLElement>('#blogs h3 a')?.click();
+	});
+	await expect(page).toHaveURL(post);
+});
+
+test('the menu marks Blogs at the end of the page on a tall screen', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 2400 });
+	await page.goto('/');
+	const blogs = page.getByRole('navigation').getByRole('link', { name: 'Blogs' });
+	await blogs.click();
+	await expect(blogs).toHaveAttribute('aria-current', 'location');
+});
+
+test('Tab continues from the section a menu link opens', async ({ page }) => {
+	await page.goto('/');
+	await page.getByRole('navigation').getByRole('link', { name: 'About me' }).press('Enter');
+	await expect(page).toHaveURL('/#about');
+	await page.keyboard.press('Tab');
+	await expect(page.locator('#about a').first()).toBeFocused();
+});
+
+for (const path of ['/', post]) {
+	test(`the menu on ${path} stays clear of the content at 200% on a phone`, async ({ page }) => {
+		await page.setViewportSize({ width: 195, height: 422 });
+		await page.goto(path);
+		const menu = await page.getByRole('banner').boundingBox();
+		const content = await page.locator('main img, h1').first().boundingBox();
+		expect(content!.y).toBeGreaterThanOrEqual(menu!.y + menu!.height);
+		await expect(page.getByRole('button', { name: 'Dark mode' })).toBeInViewport({ ratio: 1 });
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(195);
+	});
+}
+
+test('Shift+Tab never hides a link behind the menu', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 800 });
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.goto('/');
+	await page.locator('#blogs h3 a').focus();
+	for (const name of ['Say hi', 'SteelEye', 'RegSensus']) {
+		// oxlint-disable-next-line no-await-in-loop -- key presses happen in order
+		await page.keyboard.press('Shift+Tab');
+		const link = page.locator('#about').getByRole('link', { name });
+		// oxlint-disable-next-line no-await-in-loop
+		await expect(link).toBeFocused();
+		// oxlint-disable-next-line no-await-in-loop
+		expect((await link.boundingBox())?.y).toBeGreaterThanOrEqual(80);
+	}
+});
+
+test('a touch screen shows the email address on the button', async ({ page, isMobile }) => {
+	await page.goto('/');
+	const address = page.locator('#home').getByText(site.email);
+	await expect(address).toHaveCSS('opacity', isMobile ? '1' : '0');
+});
+
+test('a blog card on the home page opens its post', async ({ page }) => {
+	await page.goto('/#blogs');
+	const card = page.locator('#blogs article').first();
+	const title = await card.getByRole('heading').innerText();
+	await card.click();
+	await expect(page).toHaveURL(/\/blogs\/[\w-]+$/);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+	await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/blogs\//);
+	await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+		'content',
+		new RegExp(`^${site.url}/.+\\.jpg$`)
+	);
+	await page
+		.getByRole('navigation', { name: 'Main' })
+		.getByRole('link', { name: 'About me' })
+		.click();
+	await expect(page.locator('#about h2')).toBeInViewport();
+});
+
+for (const path of ['/', post]) {
+	test(`the footer on ${path} links to every profile and the feed`, async ({ page }) => {
+		await page.goto(path);
+		const footer = page.getByRole('contentinfo');
+		await expect(footer).toContainText(`© ${new Date().getFullYear()} ${site.name}`);
+		const hrefs = await footer
+			.getByRole('link')
+			.evaluateAll((links) => links.map((a) => a.getAttribute('href') ?? ''));
+		expect(hrefs.toSorted()).toEqual(['/rss.xml', ...Object.values(site.social)].toSorted());
+	});
+}
+
+test('the reading bar fills as a post scrolls', async ({ page }) => {
+	await page.goto(post);
+	const bar = page.locator('[class*="progress"]');
+	const filled = () => bar.evaluate((e) => e.getBoundingClientRect().right / innerWidth);
+	expect(await filled()).toBeLessThanOrEqual(0);
+	await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+	await expect.poll(filled).toBeCloseTo(1, 1);
+});
+
+test('hovering the blog card lifts the card, and only its button lifts the button', async ({
+	page,
+	isMobile
+}) => {
+	test.skip(isMobile, 'touch screens do not hover');
+	await page.emulateMedia({ reducedMotion: 'no-preference' });
+	await page.goto('/#blogs');
+	const card = page.locator('#blogs article').first();
+	const button = card.getByText('Read blog');
+	const raised = 'matrix(1, 0, 0, 1, 0, -3)';
+	await card.getByRole('heading').hover();
+	await expect(card).toHaveCSS('transform', raised);
+	await expect(button).toHaveCSS('transform', 'none');
+	await button.hover();
+	await expect(button).toHaveCSS('transform', raised);
+	await button.click();
+	await expect(page).toHaveURL(/\/blogs\/[\w-]+$/);
+});
+
+test('the site is dark until the visitor picks light, also after a reload', async ({ page }) => {
 	await page.emulateMedia({ colorScheme: 'light' });
 	await page.goto('/');
 	const toggle = page.getByRole('button', { name: 'Dark mode' });
+	const scheme = () =>
+		page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
+	await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+	expect(await scheme()).toBe('dark');
+
+	await toggle.click();
 	await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+	await page.reload();
+	await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+	expect(await scheme()).toBe('light');
+
 	await toggle.click();
 	await expect(toggle).toHaveAttribute('aria-pressed', 'true');
-	await page.reload();
-	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-	await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+	expect(await scheme()).toBe('dark');
+});
+
+test('the tagline is not left blank after scrolling away and back', async ({ page }) => {
+	await page.goto('/');
+	const phrase = page.locator('[class$="_phrase"]');
+	await expect(phrase).toBeEmpty({ timeout: 15_000 });
+	await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+	await expect(phrase).not.toBeInViewport();
+	await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+	await expect(phrase).not.toBeEmpty({ timeout: 700 });
+});
+
+test('the tagline starts over after its last phrase', async ({ page }) => {
+	await page.clock.install();
+	await page.goto('/');
+	const phrase = page.locator('[class$="_phrase"]');
+	const seen = async (text: string) => {
+		await expect(async () => {
+			await page.clock.runFor(400);
+			await expect(phrase).toHaveText(text, { timeout: 50 });
+		}).toPass({ intervals: [0] });
+	};
+	await seen('people rely on.');
+	await seen('from scratch.');
+});
+
+test('turning reduced motion off does not start a shimmer', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.goto('/');
+	await expect(page.locator('html')).toHaveAttribute('data-still');
+	await page.emulateMedia({ reducedMotion: 'no-preference' });
+	await expect(page.locator('[class$="_ch"]').first()).toHaveCSS('animation-name', /_type$/);
+});
+
+test('the headline shimmer repeats until Escape is pressed', async ({ page }) => {
+	await page.goto('/');
+	const repeats = () =>
+		page
+			.locator('[class$="_ch"]')
+			.first()
+			.evaluate((e) => e.getAnimations().map((a) => a.effect?.getTiming().iterations));
+	expect(await repeats()).toContain(Infinity);
+	await expect(async () => {
+		await page.keyboard.press('Escape');
+		expect(await repeats()).not.toContain(Infinity);
+	}).toPass();
+});
+
+test('a post opens at its top, and the dust leaves nothing behind', async ({ page }) => {
+	await page.goto('/#blogs');
+	await page.getByText('Read blog').click();
+	const dust = page.locator('body > canvas');
+	await expect(dust).toBeAttached();
+	await expect(page).toHaveURL(post);
+	await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
+	await expect(dust).not.toBeAttached();
+	expect(await page.evaluate(() => scrollY)).toBe(0);
+	await page.goBack();
+	await expect(page.locator('#blogs article')).toBeInViewport();
+});
+
+test('with reduced motion a post opens without dust', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.goto('/#blogs');
+	await page.getByText('Read blog').click();
+	await expect(page.locator('body > canvas')).not.toBeAttached({ timeout: 100 });
+	await expect(page).toHaveURL(post);
+});
+
+for (const way of ['Escape', 'click']) {
+	test(`${way} stops both animations, also after a visit to a post`, async ({ page }) => {
+		await page.goto('/');
+		const phrase = page.locator('[class$="_phrase"]');
+		const expectStill = async () => {
+			await expect(page.locator('[data-visible]')).not.toBeAttached();
+			await expect(phrase).toHaveText('people rely on.', { useInnerText: true });
+			await expect(page.locator('[class$="_ch"]').first()).toHaveCSS(
+				'animation-name',
+				/_type$/
+			);
+		};
+
+		await expect(page.locator('[data-visible]')).toBeAttached();
+		if (way === 'Escape') await page.keyboard.press('Escape');
+		else await phrase.click();
+		await expectStill();
+		await page.locator('#blogs h3 a').click();
+		await expect(page).toHaveURL(post);
+		await page.goBack();
+		await expectStill();
+	});
+}
+
+test.describe('without JavaScript', () => {
+	test.use({ javaScriptEnabled: false });
+
+	test('nothing repeats', async ({ page }) => {
+		await page.goto('/');
+		await expect(page.locator('[class$="_phrase"]')).toHaveText('people rely on.', {
+			useInnerText: true
+		});
+		await expect(page.locator('[class$="_ch"]').first()).toHaveCSS('animation-name', /_type$/);
+	});
 });
 
 test('Escape skips the tagline animation to its last phrase', async ({ page }) => {
@@ -55,18 +321,44 @@ test('unknown addresses get the 404 page', async ({ page }) => {
 	await expect(page.getByRole('heading', { level: 1, name: site.name })).toBeVisible();
 });
 
+for (const path of ['/', post]) {
+	test(`${path} points to the RSS feed`, async ({ page }) => {
+		await page.goto(path);
+		await expect(page.locator('link[type="application/rss+xml"]')).toHaveAttribute(
+			'href',
+			`${site.url}/rss.xml`
+		);
+	});
+}
+
+test('the RSS feed is valid and lists the post', async ({ page, request }) => {
+	const feed = await (await request.get('/rss.xml')).text();
+	const { root, links } = await page.evaluate((xml) => {
+		const doc = new DOMParser().parseFromString(xml, 'text/xml');
+		const found = [...doc.querySelectorAll('item > link')].map((link) => link.textContent);
+		return { root: doc.documentElement.nodeName, links: found };
+	}, feed);
+	expect(root).toBe('rss');
+	expect(links).toContain(`${site.url}${post}`);
+});
+
 test('sitemap, robots and security headers are served', async ({ request }) => {
-	expect(await (await request.get('/sitemap.xml')).text()).toContain(`<loc>${site.url}</loc>`);
+	const sitemap = await (await request.get('/sitemap.xml')).text();
+	expect(sitemap).toContain(`<loc>${site.url}</loc>`);
+	expect(sitemap).toContain(`<loc>${site.url}${post}</loc>`);
 	expect(await (await request.get('/robots.txt')).text()).toContain(`${site.url}/sitemap.xml`);
 	const headers = (await request.get('/')).headers();
 	expect(headers['x-content-type-options']).toBe('nosniff');
 	expect(headers['content-security-policy']).toContain("frame-ancestors 'none'");
 });
 
-for (const colorScheme of ['light', 'dark'] as const) {
-	test(`no accessibility problems in ${colorScheme} mode`, async ({ page }) => {
-		await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-		await page.goto('/');
-		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-	});
+for (const theme of ['light', 'dark']) {
+	for (const path of ['/', post]) {
+		test(`no accessibility problems on ${path} in ${theme} mode`, async ({ page }) => {
+			await page.emulateMedia({ reducedMotion: 'reduce' });
+			await page.addInitScript((value) => localStorage.setItem('theme', value), theme);
+			await page.goto(path);
+			expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+		});
+	}
 }

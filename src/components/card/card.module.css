@@ -1,5 +1,5 @@
 .card {
-	min-height: calc(100svh - 2rem);
+	min-height: min(100svh - 2rem, var(--max-height, 100svh));
 }
 
 .card::before {

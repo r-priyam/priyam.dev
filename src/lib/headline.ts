@@ -10,7 +10,7 @@ const WAVE_STEP_MS = 80;
 export function typeHeadline(text: string) {
 	let at = START_MS;
 	const words = text.split(' ').map((word) =>
-		[...word].map((char, i) => {
+		Array.from(word, (char, i) => {
 			const slot = char === ',' ? COMMA_MS : i === word.length - 1 ? WORD_END_MS : LETTER_MS;
 			const letter = { char, at, caret: slot, waveAt: 0 };
 			at += slot;

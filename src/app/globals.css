@@ -73,7 +73,7 @@
 }
 
 @utility link {
-	@apply font-medium text-ink underline decoration-accent decoration-[1.5px] underline-offset-4 hover:decoration-ink;
+	@apply font-semibold text-accent decoration-[1.5px] underline-offset-4 hover:underline;
 }
 
 @utility button {

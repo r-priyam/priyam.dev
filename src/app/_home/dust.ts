@@ -3,7 +3,6 @@ const SWEEP_MS = 800;
 const JITTER_MS = 220;
 const LIFE_MS = 1600;
 
-/** Draws the text of `source` on `canvas`, blowing away as dust. Returns a function that stops it. */
 export function blowAway(source: HTMLElement, canvas: HTMLCanvasElement) {
 	const context = canvas.getContext('2d', { willReadFrequently: true });
 	const frame = canvas.offsetParent?.getBoundingClientRect();

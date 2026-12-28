@@ -33,7 +33,7 @@ The tests need browsers once: `pnpm exec playwright install chromium webkit`.
 - `src/app/blogs/[slug]/`: the blog post page
 - `content/blog/`: one folder per post, with its text and pictures; `my-post/post.mdx` is `/blogs/my-post`
 - `src/components/`: parts shared between pages
-- `src/lib/posts.ts`: loads the posts for the home page, post pages and sitemap
+- `src/lib/posts.ts`: loads the posts for the home page, post pages, sitemap and RSS feed
 - `src/lib/site.ts`: name, role, description, email and social links
 - `public/_headers`: headers Cloudflare adds to responses
 

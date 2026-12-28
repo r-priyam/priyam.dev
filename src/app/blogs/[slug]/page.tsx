@@ -90,10 +90,13 @@ export default async function BlogPost({ params }: PageProps<'/blogs/[slug]'>) {
 							)}
 						</div>
 					</div>
-					{hero && heroSmall && (
+					{hero && (
 						<img
 							src={hero.src}
-							srcSet={`${heroSmall.src} ${heroSmall.width}w, ${hero.src} ${hero.width}w`}
+							srcSet={
+								heroSmall &&
+								`${heroSmall.src} ${heroSmall.width}w, ${hero.src} ${hero.width}w`
+							}
 							sizes="(min-width: 648px) 600px, calc(100vw - 3rem)"
 							alt={heroAlt}
 							width={hero.width}

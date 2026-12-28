@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 import { ThemeToggle } from '@/components/theme-toggle';
@@ -53,16 +52,17 @@ export function Header({ current }: Props) {
 				data-scrolled={scrolled || undefined}
 				className={`${styles.header} fixed inset-x-0 top-9 z-10 flex items-center justify-between px-5 transition-[top] duration-300 data-scrolled:top-4.5 motion-reduce:transition-none sm:justify-center sm:px-11`}
 			>
-				<nav aria-label="Main" className="flex">
+				{/* Plain links: next/link would scroll without moving the Tab position. */}
+				<nav aria-label="Main" className="flex flex-wrap">
 					{links.map(({ id, label }, i) => (
-						<Link
+						<a
 							key={id}
-							href={`/#${id}`}
+							href={current ? `/#${id}` : `#${id}`}
 							aria-current={marked(id, i)}
 							className={`${styles.link} flex h-11 items-center px-2.5 text-sm font-medium tracking-[0.06em] whitespace-nowrap uppercase transition-colors duration-300 sm:px-6.5`}
 						>
 							{label}
-						</Link>
+						</a>
 					))}
 				</nav>
 				<div className="sm:absolute sm:right-11">

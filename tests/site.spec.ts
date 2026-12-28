@@ -26,6 +26,22 @@ test('navigation follows the section on screen', async ({ page }) => {
 	await expect(page.locator('#about h2')).toBeInViewport();
 });
 
+test('Tab continues from the section a menu link opens', async ({ page, browserName }) => {
+	test.skip(browserName === 'webkit', 'Safari does not Tab to links by default');
+	await page.goto('/');
+	await page.getByRole('navigation').getByRole('link', { name: 'About me' }).press('Enter');
+	await expect(page).toHaveURL('/#about');
+	await page.keyboard.press('Tab');
+	await expect(page.locator('#about a').first()).toBeFocused();
+});
+
+test('the theme button stays on screen when text is enlarged', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/');
+	await page.addStyleTag({ content: 'html { font-size: 150% }' });
+	await expect(page.getByRole('button', { name: 'Dark mode' })).toBeInViewport({ ratio: 1 });
+});
+
 test('a blog card on the home page opens its post', async ({ page }) => {
 	await page.goto('/#blogs');
 	const card = page.locator('#blogs article').first();

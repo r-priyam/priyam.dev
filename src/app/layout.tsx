@@ -5,11 +5,9 @@ import { site } from '@/lib/site';
 
 import './globals.css';
 
-const title = `${site.name} — ${site.role}`;
-
 export const metadata: Metadata = {
 	metadataBase: new URL(site.url),
-	title: { default: title, template: `%s — ${site.name}` },
+	title: { default: site.name, template: `%s — ${site.name}` },
 	description: site.description,
 	alternates: { canonical: './' },
 	icons: { icon: '/favicon.svg', apple: '/apple-touch-icon.png' },
@@ -17,7 +15,7 @@ export const metadata: Metadata = {
 		type: 'website',
 		siteName: site.name,
 		url: './',
-		images: { url: '/og.png', width: 1200, height: 630, alt: title }
+		images: { url: '/og.png', width: 1200, height: 630, alt: `${site.name} — ${site.role}` }
 	},
 	twitter: { card: 'summary_large_image' }
 };

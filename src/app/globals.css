@@ -19,8 +19,8 @@
 	--line: light-dark(#dddddd99, #ffffff24);
 	--dot: light-dark(#1614134d, #ffffff57);
 	--shadow: light-dark(#16141359, #00000099);
-	--wave-1: light-dark(#5fdc96, #b8f2cf);
-	--wave-2: light-dark(#1fae5b, #96e4b6);
+	--wave-1: light-dark(#119e4f, #b8f2cf);
+	--wave-2: light-dark(#0e8f47, #96e4b6);
 	--wave-3: light-dark(#0a7d3f, #78d19f);
 	--accent: var(--wave-3);
 

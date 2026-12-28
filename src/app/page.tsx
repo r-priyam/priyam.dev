@@ -15,14 +15,20 @@ import { getPosts } from '@/lib/posts';
 import { site } from '@/lib/site';
 import { srcSet } from '@/lib/src-set';
 
-import { StrikeType } from './_home/strike-type';
+import { DustType } from './_home/dust-type';
 
 import styles from './page.module.css';
 
 const greeting = `Hi, I’m ${site.name}`;
 const { words: headline, caretEndsAt } = typeHeadline(greeting);
 
-const phrases = ['from scratch', 'that scale', 'that last', 'engineers build on', 'people rely on'];
+const phrases = [
+	'from scratch.',
+	'that scale.',
+	'that last.',
+	'engineers build on.',
+	'people rely on.'
+];
 const secondLine = 'I’m also the engineer you want around when they break.';
 
 const mail = `mailto:${site.email}`;
@@ -144,12 +150,11 @@ export default async function Home() {
 
 					<p className={`${styles.lede} ${styles.rise} text-balance text-ink-soft`}>
 						<span className="sr-only">
-							I build things {phrases.at(-1)}. {secondLine}
+							I build things {phrases.at(-1)} {secondLine}
 						</span>
 						<span aria-hidden="true">
 							<span className={styles['line-1']}>
-								I build things{' '}
-								<StrikeType phrases={phrases} suffix="." delay={caretEndsAt} />
+								I build things <DustType phrases={phrases} delay={caretEndsAt} />
 							</span>
 							<span className="block">{secondLine}</span>
 						</span>

@@ -1,13 +1,13 @@
 /* An invisible copy of the last phrase reserves the space, so the finished line is centred. Longer
    phrases run past it to the right while they play, and the text before never moves. */
-.strike-type {
+.dust-type {
 	position: relative;
 	display: inline-grid;
 	font-weight: 500;
 	white-space: pre;
 }
 
-.strike-type > * {
+.dust-type > * {
 	grid-area: 1 / 1;
 }
 
@@ -25,11 +25,9 @@
 }
 
 .phrase {
-	position: relative;
 	color: var(--ink);
 }
 
-/* The page is about to animate: show the first phrase until the script takes over. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
 	.idle > span {
 		display: none;
@@ -40,20 +38,10 @@
 	}
 }
 
-.phrase::after {
-	content: '';
+.dust {
 	position: absolute;
-	inset: 54% 0 auto;
-	height: clamp(2px, 0.1em, 3px);
-	border-radius: 999px;
-	background: var(--accent);
-	transform: scaleX(0);
-	transform-origin: left;
-}
-
-.phrase[data-struck]::after {
-	transform: scaleX(1);
-	transition: transform var(--strike) ease-out;
+	color: var(--accent);
+	pointer-events: none;
 }
 
 .caret {
@@ -89,7 +77,7 @@
 }
 
 @media (width < 22em) and (min-height: 501px) {
-	.strike-type {
+	.dust-type {
 		display: grid;
 		justify-items: center;
 		height: 1lh;

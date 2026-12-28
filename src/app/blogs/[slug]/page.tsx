@@ -51,8 +51,8 @@ export async function generateMetadata(
 
 export default async function BlogPost({ params }: PageProps<'/blogs/[slug]'>) {
 	const post = await getPost((await params).slug);
-	const { slug, title, description, date, published, minutes, Body } = post;
-	const { series, part, parts, hero, heroMedium, heroSmall, heroAlt, share } = post;
+	const { slug, url, title, description, date, published, minutes, Body } = post;
+	const { series, hero, heroMedium, heroSmall, heroAlt, share } = post;
 
 	const structuredData = {
 		'@context': 'https://schema.org',
@@ -61,7 +61,7 @@ export default async function BlogPost({ params }: PageProps<'/blogs/[slug]'>) {
 		description,
 		'datePublished': new Date(date).toISOString(),
 		'image': share && `${site.url}${share.src}`,
-		'url': `${site.url}/blogs/${slug}`,
+		url,
 		'author': { '@type': 'Person', 'name': site.name, 'url': site.url }
 	};
 
@@ -97,7 +97,7 @@ export default async function BlogPost({ params }: PageProps<'/blogs/[slug]'>) {
 							</p>
 							{series && (
 								<p>
-									{series} · Part {part} of {parts}
+									{series.name} · Part {series.part} of {series.parts}
 								</p>
 							)}
 						</div>

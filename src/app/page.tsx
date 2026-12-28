@@ -234,9 +234,7 @@ export default async function Home() {
 								coverSmall,
 								published,
 								minutes,
-								series,
-								part,
-								parts = 0
+								series
 							}) => (
 								<article
 									key={slug}
@@ -256,18 +254,22 @@ export default async function Home() {
 										)}
 									</div>
 									<div className="flex grow flex-col items-start px-2 pt-5 pb-2">
-										{part && (
+										{series && (
 											<div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-ink-soft">
 												<p>
-													{series} · Part {part} of {parts}
+													{series.name} · Part {series.part} of{' '}
+													{series.parts}
 												</p>
 												<span aria-hidden="true" className="flex gap-1">
-													{Array.from({ length: parts }, (_, i) => (
-														<span
-															key={i}
-															className={`h-1 w-5 rounded-full ${i < part ? 'bg-accent' : 'bg-line'}`}
-														/>
-													))}
+													{Array.from(
+														{ length: series.parts },
+														(_, i) => (
+															<span
+																key={i}
+																className={`h-1 w-5 rounded-full ${i < series.part ? 'bg-accent' : 'bg-line'}`}
+															/>
+														)
+													)}
 												</span>
 											</div>
 										)}

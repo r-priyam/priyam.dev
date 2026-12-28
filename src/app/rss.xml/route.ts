@@ -6,16 +6,16 @@ export const dynamic = 'force-static';
 const escape = (text: string) => text.replaceAll('&', '&#x26;').replaceAll('<', '&#x3C;');
 
 export async function GET() {
-	const items = (await getPosts()).map(({ slug, title, description, date }) => {
-		const url = `${site.url}/blogs/${slug}`;
-		return `<item>
+	const items = (await getPosts()).map(
+		({ url, title, description, date }) =>
+			`<item>
 <title>${escape(title)}</title>
 <link>${url}</link>
 <guid>${url}</guid>
 <pubDate>${new Date(date).toUTCString()}</pubDate>
 <description>${escape(description)}</description>
-</item>`;
-	});
+</item>`
+	);
 
 	const feed = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">

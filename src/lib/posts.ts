@@ -4,6 +4,8 @@ import path from 'node:path';
 import type { MDXContent } from 'mdx/types';
 import type { StaticImageData } from 'next/image';
 
+import { site } from '@/lib/site';
+
 const folder = path.join(process.cwd(), 'content/blog');
 const WORDS_PER_MINUTE = 200;
 
@@ -14,11 +16,8 @@ interface PostModule {
 		description: string;
 		/** Publish date, as YYYY-MM-DD. */
 		date: string;
-		series?: string;
-		part?: number;
-		/** How many posts the series will have. */
-		parts?: number;
-		/** Describes `hero` and `share`. */
+		/** `parts` is how many posts the series will have. */
+		series?: { name: string; part: number; parts: number };
 		heroAlt?: string;
 	};
 	/** The picture on the home page card: `export { default as cover } from './cover.webp';` */
@@ -49,6 +48,7 @@ async function loadPost(slug: string) {
 	return {
 		...frontmatter,
 		slug,
+		url: `${site.url}/blogs/${slug}`,
 		Body,
 		cover,
 		coverSmall,
@@ -66,7 +66,6 @@ async function loadPost(slug: string) {
 	};
 }
 
-/** Newest first. */
 export async function getPosts() {
 	const entries = await readdir(folder, { withFileTypes: true });
 	const slugs = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);

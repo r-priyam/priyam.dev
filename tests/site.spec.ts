@@ -7,7 +7,7 @@ test('home page has its share tags and no script errors', async ({ page }) => {
 	const errors: Error[] = [];
 	page.on('pageerror', (error) => errors.push(error));
 	await page.goto('/');
-	await expect(page).toHaveTitle(site.name);
+	await expect(page).toHaveTitle(`${site.name} — ${site.role}`);
 	await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', site.url);
 	await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
 		'content',

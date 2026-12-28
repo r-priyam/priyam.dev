@@ -7,7 +7,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
 	metadataBase: new URL(site.url),
-	title: { default: site.name, template: `%s — ${site.name}` },
+	title: { default: `${site.name} — ${site.role}`, template: `%s — ${site.name}` },
 	description: site.description,
 	alternates: { canonical: './' },
 	icons: { icon: '/favicon.svg', apple: '/apple-touch-icon.png' },

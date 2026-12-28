@@ -232,7 +232,7 @@ export default async function Home() {
 								description,
 								cover,
 								coverSmall,
-								month,
+								published,
 								minutes,
 								series,
 								part,
@@ -289,7 +289,7 @@ export default async function Home() {
 											{description}
 										</p>
 										<p className="mt-3 mb-6 text-sm text-ink-soft">
-											{month} · {minutes} min read
+											{published} · {minutes} min read
 										</p>
 										{/* A second link to the post, for the pointer only. */}
 										<Link

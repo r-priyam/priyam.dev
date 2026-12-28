@@ -51,7 +51,7 @@ export async function generateMetadata(
 
 export default async function BlogPost({ params }: PageProps<'/blogs/[slug]'>) {
 	const post = await getPost((await params).slug);
-	const { slug, title, description, date, month, minutes, Body } = post;
+	const { slug, title, description, date, published, minutes, Body } = post;
 	const { series, part, parts, hero, heroMedium, heroSmall, heroAlt, share } = post;
 
 	const structuredData = {
@@ -92,7 +92,7 @@ export default async function BlogPost({ params }: PageProps<'/blogs/[slug]'>) {
 								<a href="/#about" className="link">
 									{site.name}
 								</a>{' '}
-								· <time dateTime={date}>{month}</time> · {minutes} min read
+								· <time dateTime={date}>{published}</time> · {minutes} min read
 							</p>
 							{series && (
 								<p>

@@ -50,8 +50,9 @@ async function loadPost(slug: string) {
 		heroMedium,
 		heroSmall,
 		share,
-		month: new Intl.DateTimeFormat('en', {
-			month: 'long',
+		published: new Intl.DateTimeFormat('en-GB', {
+			day: 'numeric',
+			month: 'short',
 			year: 'numeric',
 			timeZone: 'UTC'
 		}).format(new Date(frontmatter.date)),

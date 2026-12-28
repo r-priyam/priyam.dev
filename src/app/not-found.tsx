@@ -14,7 +14,7 @@ export default function NotFound() {
 		<main>
 			<Card>
 				<h1 className="heading">Page not found</h1>
-				<p className="mt-4 text-copy text-balance text-ink-soft">
+				<p className="mt-4 text-copy leading-[1.6] text-balance text-ink-soft">
 					The link may be old, or the address has a typo.
 				</p>
 				<Link href="/" prefetch={false} className="mt-8 button">

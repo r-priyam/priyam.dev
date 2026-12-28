@@ -88,7 +88,7 @@ export default async function BlogPost({ params }: PageProps<'/blogs/[slug]'>) {
 								{/* oxlint-disable-next-line next/no-html-link-for-pages -- next/link would not move the Tab position */}
 								<a
 									href="/#about"
-									className="font-medium text-ink decoration-accent decoration-[1.5px] underline-offset-4 hover:underline"
+									className="font-semibold text-ink decoration-accent decoration-[1.5px] underline-offset-4 hover:underline"
 								>
 									{site.name}
 								</a>{' '}

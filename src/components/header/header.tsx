@@ -70,7 +70,7 @@ export function Header({ current }: Props) {
 		<>
 			<a
 				href="#main"
-				className="fixed top-4 left-4 z-20 -translate-y-24 rounded-full bg-ink px-6 py-3 text-sm font-medium text-on-ink focus:translate-y-0"
+				className="fixed top-4 left-4 z-20 -translate-y-24 rounded-full bg-ink px-6 py-3 text-sm font-semibold text-on-ink focus:translate-y-0"
 			>
 				Skip to content
 			</a>

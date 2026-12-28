@@ -71,7 +71,7 @@
 }
 
 @utility button {
-	@apply flex min-h-12 items-center rounded-full border border-transparent bg-ink px-6 text-sm font-medium tracking-[0.06em] text-on-ink uppercase;
+	@apply flex min-h-12 items-center rounded-full border border-transparent bg-ink px-6 text-sm font-semibold tracking-[0.06em] text-on-ink uppercase;
 }
 
 @layer base {

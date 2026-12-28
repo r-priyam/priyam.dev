@@ -256,7 +256,7 @@ export default async function Home() {
 									<div className="flex grow flex-col items-start px-2 pt-5 pb-2">
 										{series && (
 											<div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-ink-soft">
-												<p>
+												<p className="text-balance">
 													{series.name} • Part {series.part} of{' '}
 													{series.parts}
 												</p>
@@ -273,12 +273,12 @@ export default async function Home() {
 												</span>
 											</div>
 										)}
-										<h3 className="text-lg leading-tight font-semibold tracking-[-0.02em] text-balance">
+										<h3 className="text-xl leading-tight font-semibold tracking-[-0.02em] text-balance">
 											<PostLink slug={slug} className={styles['post-link']}>
 												{title}
 											</PostLink>
 										</h3>
-										<p className="mt-3 text-sm leading-[1.6] text-pretty text-ink-soft">
+										<p className="mt-3 text-base leading-[1.6] text-pretty text-ink-soft">
 											{description}
 										</p>
 										<p className="mt-3 mb-6 text-sm text-ink-soft">

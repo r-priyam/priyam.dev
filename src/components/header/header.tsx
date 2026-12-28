@@ -45,7 +45,12 @@ export function Header({ current }: Props) {
 				if (!sections[next]?.isConnected) return;
 				const hash = next === 0 ? '' : `#${links[next]?.id}`;
 				if (location.hash === hash) return;
-				history.replaceState(null, '', hash || location.pathname + location.search);
+				// With any other state, Next.js takes this for a navigation and drops one that is still loading.
+				history.replaceState(
+					history.state,
+					'',
+					hash || location.pathname + location.search
+				);
 			}, 150);
 		};
 		markSection();

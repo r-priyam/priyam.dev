@@ -56,6 +56,20 @@ test('opening a post after scrolling keeps its address clean', async ({ page }) 
 	await expect(page).toHaveURL(post);
 });
 
+test('a post opens on a slow connection right after scrolling', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.route(/\.txt/, async (route) => {
+		await new Promise((resolve) => setTimeout(resolve, 600));
+		await route.continue();
+	});
+	await page.goto('/');
+	await page.evaluate(() => {
+		document.getElementById('blogs')?.scrollIntoView();
+		document.querySelector<HTMLElement>('#blogs h3 a')?.click();
+	});
+	await expect(page).toHaveURL(post);
+});
+
 test('the menu marks Blogs at the end of the page on a tall screen', async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 2400 });
 	await page.goto('/');

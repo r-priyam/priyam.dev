@@ -75,6 +75,7 @@ export function DustType({ phrases, delay = 0 }: Props) {
 		let startedAt = 0;
 		let running = false;
 		let onScreen = true;
+		let dusting = false;
 		let clearDust = () => {};
 
 		function start() {
@@ -92,6 +93,7 @@ export function DustType({ phrases, delay = 0 }: Props) {
 				clearDust();
 				clearDust = blowAway(phrase.current, canvas.current);
 			}
+			dusting = value.dust ?? false;
 			setFrame(value);
 			remaining = value.ms;
 			start();
@@ -106,6 +108,11 @@ export function DustType({ phrases, delay = 0 }: Props) {
 			} else {
 				clearTimeout(timer);
 				remaining = Math.max(remaining - (performance.now() - startedAt), 0);
+				// The dust cannot pause, so waiting for it later would show an empty line.
+				if (dusting) {
+					clearDust();
+					remaining = 0;
+				}
 			}
 		}
 

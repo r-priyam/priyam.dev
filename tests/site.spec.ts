@@ -193,6 +193,16 @@ test('switching back to the system theme follows the system again', async ({ pag
 	await expect(toggle).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('the tagline is not left blank after scrolling away and back', async ({ page }) => {
+	await page.goto('/');
+	const phrase = page.locator('[class$="_phrase"]');
+	await expect(phrase).toBeEmpty({ timeout: 15_000 });
+	await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+	await expect(phrase).not.toBeInViewport();
+	await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+	await expect(phrase).not.toBeEmpty({ timeout: 700 });
+});
+
 test('Escape skips the tagline animation to its last phrase', async ({ page }) => {
 	await page.goto('/');
 	const tagline = page.locator('[data-visible]');

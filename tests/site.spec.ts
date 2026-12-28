@@ -203,6 +203,34 @@ test('the tagline is not left blank after scrolling away and back', async ({ pag
 	await expect(phrase).not.toBeEmpty({ timeout: 700 });
 });
 
+test('the tagline starts over after its last phrase', async ({ page }) => {
+	await page.clock.install();
+	await page.goto('/');
+	const phrase = page.locator('[class$="_phrase"]');
+	const seen = async (text: string) => {
+		await expect(async () => {
+			await page.clock.runFor(400);
+			await expect(phrase).toHaveText(text, { timeout: 50 });
+		}).toPass({ intervals: [0] });
+	};
+	await seen('people rely on.');
+	await seen('from scratch.');
+});
+
+test('the headline shimmer repeats until Escape is pressed', async ({ page }) => {
+	await page.goto('/');
+	const repeats = () =>
+		page
+			.locator('[class$="_ch"]')
+			.first()
+			.evaluate((e) => e.getAnimations().map((a) => a.effect?.getTiming().iterations));
+	expect(await repeats()).toContain(Infinity);
+	await expect(async () => {
+		await page.keyboard.press('Escape');
+		expect(await repeats()).not.toContain(Infinity);
+	}).toPass();
+});
+
 test('Escape skips the tagline animation to its last phrase', async ({ page }) => {
 	await page.goto('/');
 	const tagline = page.locator('[data-visible]');

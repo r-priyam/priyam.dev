@@ -270,7 +270,12 @@
 	.ch {
 		animation:
 			type 1ms step-end var(--at) backwards,
-			wave 1s linear var(--wave-at);
+			wave 5s linear var(--wave-at) infinite;
+	}
+
+	/* Set by Escape. Motion that repeats needs a way to stop it. */
+	:global([data-still]) .ch {
+		animation-name: type;
 	}
 
 	.ch::after {
@@ -299,15 +304,19 @@
 	}
 }
 
+/* One pass takes 1s of the 5s, then the letter rests. */
 @keyframes wave {
-	22% {
+	4.4% {
 		color: var(--wave-1);
 	}
-	44% {
+	8.8% {
 		color: var(--wave-2);
 	}
-	66% {
+	13.2% {
 		color: var(--wave-3);
+	}
+	20% {
+		color: inherit;
 	}
 }
 

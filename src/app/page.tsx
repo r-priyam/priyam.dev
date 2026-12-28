@@ -28,13 +28,29 @@ const social = [
 
 const mail = `mailto:${site.email}`;
 
-const person = {
+const structuredData = {
 	'@context': 'https://schema.org',
-	'@type': 'Person',
-	'name': site.name,
-	'jobTitle': site.role,
-	'url': site.url,
-	'sameAs': Object.values(site.social)
+	'@graph': [
+		{
+			'@type': 'WebSite',
+			'name': site.name,
+			'alternateName': new URL(site.url).host,
+			'url': site.url
+		},
+		{
+			'@type': 'ProfilePage',
+			'url': site.url,
+			'mainEntity': {
+				'@type': 'Person',
+				'name': site.name,
+				'jobTitle': site.role,
+				'description': site.description,
+				'image': `${site.url}${avatar1024.src}`,
+				'url': site.url,
+				'sameAs': Object.values(site.social)
+			}
+		}
+	]
 };
 
 type Part = string | { text: string; href?: string };
@@ -85,7 +101,7 @@ export default function Home() {
 			<link rel="expect" href="#home" blocking="render" />
 			<script
 				type="application/ld+json"
-				dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }}
+				dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
 			/>
 			<a
 				href="#main"

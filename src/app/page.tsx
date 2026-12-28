@@ -1,4 +1,4 @@
-import { RiArrowDownLine, RiGithubFill, RiLinkedinFill, RiTwitterXFill } from '@remixicon/react';
+import { RiArrowDownLine, RiMailLine } from '@remixicon/react';
 import Link from 'next/link';
 import { Fragment } from 'react';
 
@@ -7,7 +7,9 @@ import avatar400 from '@/assets/avatar-400.webp';
 import avatar800 from '@/assets/avatar-800.webp';
 import avatar1024 from '@/assets/avatar-1024.webp';
 import { Card } from '@/components/card/card';
+import { Footer } from '@/components/footer';
 import { Header } from '@/components/header/header';
+import { SocialLinks } from '@/components/social-links';
 import { typeHeadline } from '@/lib/headline';
 import { getPosts } from '@/lib/posts';
 import { site } from '@/lib/site';
@@ -21,12 +23,6 @@ const { words: headline, caretEndsAt } = typeHeadline(greeting);
 
 const phrases = ['from scratch', 'that scale', 'that last', 'engineers build on', 'people rely on'];
 const secondLine = 'I’m also the engineer you want around when they break.';
-
-const social = [
-	{ label: 'LinkedIn', href: site.social.linkedin, Icon: RiLinkedinFill },
-	{ label: 'GitHub', href: site.social.github, Icon: RiGithubFill },
-	{ label: 'X', href: site.social.x, Icon: RiTwitterXFill }
-];
 
 const mail = `mailto:${site.email}`;
 
@@ -177,22 +173,12 @@ export default async function Home() {
 					<div
 						className={`${styles.actions} ${styles.rise} flex flex-col items-center gap-8 sm:flex-row sm:gap-10`}
 					>
-						<ul className="flex gap-4">
-							{social.map(({ label, href, Icon }) => (
-								<li key={label}>
-									<a
-										href={href}
-										rel="me"
-										aria-label={label}
-										title={label}
-										className={`${styles.lift} grid size-12 place-items-center rounded-full border-[1.5px] border-line bg-chip`}
-									>
-										<Icon className="size-6" aria-hidden="true" />
-									</a>
-								</li>
-							))}
-						</ul>
-						<a href={mail} className={`${styles.cta} ${styles.lift} button`}>
+						<SocialLinks
+							className="justify-center gap-4"
+							linkClassName={`${styles.lift} size-12 border-[1.5px] border-line bg-chip`}
+						/>
+						<a href={mail} className={`${styles.cta} ${styles.lift} button gap-2.5`}>
+							<RiMailLine className="size-5 narrow:hidden" aria-hidden="true" />
 							<span className={styles['cta-text']}>
 								<span>Get in touch</span>
 								<span className="tracking-normal normal-case">{site.email}</span>
@@ -212,7 +198,7 @@ export default async function Home() {
 				<section
 					id="about"
 					aria-label="About me"
-					className="flex min-h-svh flex-col items-center justify-center px-6 pt-28 pb-20"
+					className="flex scroll-mt-[calc(var(--bar)*-1)] flex-col items-center px-6 pt-28"
 				>
 					<div className={`${styles.copy} w-(--content-width)`}>
 						<h2 className="heading">Calm in a crisis, unreasonable about dessert.</h2>
@@ -264,12 +250,12 @@ export default async function Home() {
 				<section
 					id="blogs"
 					aria-labelledby="blogs-title"
-					className="flex min-h-svh flex-col items-center justify-center px-6 pt-28 pb-20"
+					className="flex scroll-mt-[calc(var(--bar)*-1)] flex-col items-center px-6 pt-28 pb-20"
 				>
-					<h2 id="blogs-title" className="heading">
+					<h2 id="blogs-title" className="w-(--content-width) heading">
 						My blogs
 					</h2>
-					<div className="mt-10 flex w-(--content-width) flex-wrap justify-center gap-4">
+					<div className="mt-8 flex w-(--content-width) flex-wrap gap-4">
 						{posts.map(
 							({
 								slug,
@@ -278,12 +264,13 @@ export default async function Home() {
 								cover,
 								month,
 								minutes,
+								series,
 								part,
 								parts = 0
 							}) => (
 								<article
 									key={slug}
-									className={`${styles.post} relative flex w-full flex-col rounded-[2rem] border border-line bg-surface p-3 sm:w-[calc(50%-0.5rem)]`}
+									className={`${styles.lift} flex w-full flex-col rounded-[2rem] border border-line bg-surface p-3 sm:not-only:w-[calc(50%-0.5rem)]`}
 								>
 									<div className={styles.cover}>
 										{cover && (
@@ -298,9 +285,9 @@ export default async function Home() {
 									</div>
 									<div className="flex grow flex-col items-start px-2 pt-5 pb-2">
 										{part && (
-											<div className="mb-3 flex items-center gap-3 text-sm text-ink-soft">
+											<div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-ink-soft">
 												<p>
-													Part {part} of {parts}
+													{series} · Part {part} of {parts}
 												</p>
 												<span aria-hidden="true" className="flex gap-1">
 													{Array.from({ length: parts }, (_, i) => (
@@ -323,15 +310,18 @@ export default async function Home() {
 										<p className="mt-3 text-sm leading-[1.6] text-pretty text-ink-soft">
 											{description}
 										</p>
-										<span
-											aria-hidden="true"
-											className={`${styles.lift} mt-6 button`}
-										>
-											Read blog
-										</span>
-										<p className="mt-auto pt-6 text-sm text-ink-soft">
+										<p className="mt-3 mb-6 text-sm text-ink-soft">
 											{month} · {minutes} min read
 										</p>
+										{/* A second link to the post, for the pointer only. */}
+										<Link
+											href={`/blogs/${slug}`}
+											aria-hidden="true"
+											tabIndex={-1}
+											className={`${styles.lift} z-2 mt-auto button`}
+										>
+											Read blog
+										</Link>
 									</div>
 								</article>
 							)
@@ -339,6 +329,7 @@ export default async function Home() {
 					</div>
 				</section>
 			</main>
+			<Footer />
 		</>
 	);
 }

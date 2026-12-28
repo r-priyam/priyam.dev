@@ -2,6 +2,7 @@ import type { Metadata, ResolvingMetadata } from 'next';
 import localFont from 'next/font/local';
 
 import avatar200 from '@/assets/avatar-200.webp';
+import { Footer } from '@/components/footer';
 import { Header } from '@/components/header/header';
 import { getPost, getPosts } from '@/lib/posts';
 import { site } from '@/lib/site';
@@ -70,7 +71,7 @@ export default async function BlogPost({ params }: PageProps<'/blogs/[slug]'>) {
 			<main
 				id="main"
 				tabIndex={-1}
-				className="flex justify-center px-6 pt-30 pb-20 outline-none sm:pt-36"
+				className="flex justify-center px-6 pt-30 pb-20 outline-none sm:pt-36 narrow:pt-8"
 			>
 				<article className="w-(--content-width)">
 					<h1 className="heading">{title}</h1>
@@ -80,8 +81,11 @@ export default async function BlogPost({ params }: PageProps<'/blogs/[slug]'>) {
 						</span>
 						<div>
 							<p>
-								{site.name} · <time dateTime={date}>{month}</time> · {minutes} min
-								read
+								{/* oxlint-disable-next-line next/no-html-link-for-pages -- next/link would not move the Tab position */}
+								<a href="/#about" className="link">
+									{site.name}
+								</a>{' '}
+								· <time dateTime={date}>{month}</time> · {minutes} min read
 							</p>
 							{series && (
 								<p>
@@ -119,6 +123,7 @@ export default async function BlogPost({ params }: PageProps<'/blogs/[slug]'>) {
 					</p>
 				</article>
 			</main>
+			<Footer />
 		</>
 	);
 }

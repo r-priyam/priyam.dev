@@ -26,9 +26,11 @@ export function Header({ current }: Props) {
 		const onScroll = () => {
 			setScrolled(scrollY > 24);
 			const index = sections.findLastIndex(
-				(s) => s && s.getBoundingClientRect().top <= innerHeight / 2
+				(s) => s && s.getBoundingClientRect().top <= innerHeight / 3
 			);
-			setActive(Math.max(index, 0));
+			// On a tall screen the page ends before the last section gets near the top.
+			const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+			setActive(atEnd ? links.length - 1 : Math.max(index, 0));
 		};
 		onScroll();
 		addEventListener('scroll', onScroll, { passive: true });
@@ -50,7 +52,7 @@ export function Header({ current }: Props) {
 			</a>
 			<header
 				data-scrolled={scrolled || undefined}
-				className={`${styles.header} fixed inset-x-0 top-9 z-10 flex items-center justify-between px-5 transition-[top] duration-300 data-scrolled:top-4.5 motion-reduce:transition-none sm:justify-center sm:px-11`}
+				className={`${styles.header} absolute inset-x-0 top-9 z-10 flex items-center justify-between transition-[top,padding] duration-300 motion-reduce:transition-none sm:justify-center sm:px-11 narrow:static narrow:pt-4 roomy:fixed roomy:data-scrolled:top-4.5 ${current ? 'px-3.5' : 'px-5 data-scrolled:px-3.5'}`}
 			>
 				{/* Plain links: next/link would scroll without moving the Tab position. */}
 				<nav aria-label="Main" className="flex flex-wrap">

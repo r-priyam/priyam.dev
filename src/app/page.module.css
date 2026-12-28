@@ -1,6 +1,13 @@
-/* Hero */
 .hero {
+	--max-height: 56rem;
 	padding-block: 5.75rem 1rem;
+}
+
+/* The menu sits above the card here, not on it. */
+@media (width < 20em) {
+	.hero {
+		padding-top: 2.5rem;
+	}
 }
 
 .avatar {
@@ -154,8 +161,7 @@
 }
 
 @media (hover: hover) {
-	.lift:hover,
-	.post:hover .lift {
+	.lift:hover {
 		transform: translateY(-3px);
 		box-shadow: 0 12px 24px -10px var(--shadow);
 	}
@@ -201,6 +207,18 @@
 	}
 
 	.cta:hover .cta-text > :last-child {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@media (hover: none) {
+	.cta-text > :first-child {
+		opacity: 0;
+		transform: translateY(-100%);
+	}
+
+	.cta-text > :last-child {
 		opacity: 1;
 		transform: none;
 	}
@@ -252,7 +270,6 @@
 	}
 }
 
-/* Headline */
 /* Inline, not inline-block, so the font still kerns across letters. */
 .ch {
 	position: relative;
@@ -303,7 +320,6 @@
 	}
 }
 
-/* About me */
 @supports (animation-timeline: view()) {
 	@media (prefers-reduced-motion: no-preference) {
 		.copy {
@@ -329,7 +345,6 @@
 	}
 }
 
-/* Blogs */
 /* The dots show until the post has a picture. */
 .cover {
 	aspect-ratio: 16 / 10;
@@ -345,7 +360,6 @@
 	object-fit: cover;
 }
 
-/* The link covers the whole card. */
 .post-link {
 	outline: none;
 }

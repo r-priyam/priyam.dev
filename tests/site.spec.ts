@@ -26,6 +26,14 @@ test('navigation follows the section on screen', async ({ page }) => {
 	await expect(page.locator('#about h2')).toBeInViewport();
 });
 
+test('the menu marks Blogs at the end of the page on a tall screen', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 2400 });
+	await page.goto('/');
+	const blogs = page.getByRole('navigation').getByRole('link', { name: 'Blogs' });
+	await blogs.click();
+	await expect(blogs).toHaveAttribute('aria-current', 'location');
+});
+
 test('Tab continues from the section a menu link opens', async ({ page, browserName }) => {
 	test.skip(browserName === 'webkit', 'Safari does not Tab to links by default');
 	await page.goto('/');
@@ -35,11 +43,39 @@ test('Tab continues from the section a menu link opens', async ({ page, browserN
 	await expect(page.locator('#about a').first()).toBeFocused();
 });
 
-test('the theme button stays on screen when text is enlarged', async ({ page }) => {
-	await page.setViewportSize({ width: 390, height: 844 });
+for (const path of ['/', post]) {
+	test(`the menu on ${path} stays clear of the content at 200% on a phone`, async ({ page }) => {
+		await page.setViewportSize({ width: 195, height: 422 });
+		await page.goto(path);
+		const menu = await page.getByRole('banner').boundingBox();
+		const content = await page.locator('main img, h1').first().boundingBox();
+		expect(content!.y).toBeGreaterThanOrEqual(menu!.y + menu!.height);
+		await expect(page.getByRole('button', { name: 'Dark mode' })).toBeInViewport({ ratio: 1 });
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(195);
+	});
+}
+
+test('Shift+Tab never hides a link behind the menu', async ({ page, browserName }) => {
+	test.skip(browserName === 'webkit', 'Safari does not Tab to links by default');
+	await page.setViewportSize({ width: 1440, height: 800 });
+	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await page.goto('/');
-	await page.addStyleTag({ content: 'html { font-size: 150% }' });
-	await expect(page.getByRole('button', { name: 'Dark mode' })).toBeInViewport({ ratio: 1 });
+	await page.locator('#blogs h3 a').focus();
+	for (const name of ['Say hi', 'SteelEye', 'RegSensus']) {
+		// oxlint-disable-next-line no-await-in-loop -- key presses happen in order
+		await page.keyboard.press('Shift+Tab');
+		const link = page.locator('#about').getByRole('link', { name });
+		// oxlint-disable-next-line no-await-in-loop
+		await expect(link).toBeFocused();
+		// oxlint-disable-next-line no-await-in-loop
+		expect((await link.boundingBox())?.y).toBeGreaterThanOrEqual(80);
+	}
+});
+
+test('a touch screen shows the email address on the button', async ({ page, isMobile }) => {
+	await page.goto('/');
+	const address = page.locator('#home').getByText(site.email);
+	await expect(address).toHaveCSS('opacity', isMobile ? '1' : '0');
 });
 
 test('a blog card on the home page opens its post', async ({ page }) => {
@@ -59,6 +95,37 @@ test('a blog card on the home page opens its post', async ({ page }) => {
 		.getByRole('link', { name: 'About me' })
 		.click();
 	await expect(page.locator('#about h2')).toBeInViewport();
+});
+
+for (const path of ['/', post]) {
+	test(`the footer on ${path} links to every profile`, async ({ page }) => {
+		await page.goto(path);
+		const footer = page.getByRole('contentinfo');
+		await expect(footer).toContainText(`© ${new Date().getFullYear()} ${site.name}`);
+		const hrefs = await footer
+			.getByRole('link')
+			.evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+		expect(hrefs.toSorted()).toEqual(Object.values(site.social).toSorted());
+	});
+}
+
+test('hovering the blog card lifts the card, and only its button lifts the button', async ({
+	page,
+	isMobile
+}) => {
+	test.skip(isMobile, 'touch screens do not hover');
+	await page.emulateMedia({ reducedMotion: 'no-preference' });
+	await page.goto('/#blogs');
+	const card = page.locator('#blogs article').first();
+	const button = card.getByText('Read blog');
+	const raised = 'matrix(1, 0, 0, 1, 0, -3)';
+	await card.getByRole('heading').hover();
+	await expect(card).toHaveCSS('transform', raised);
+	await expect(button).toHaveCSS('transform', 'none');
+	await button.hover();
+	await expect(button).toHaveCSS('transform', raised);
+	await button.click();
+	await expect(page).toHaveURL(/\/blogs\/[\w-]+$/);
 });
 
 test('theme choice survives a reload', async ({ page }) => {

@@ -11,6 +11,10 @@
 	}
 }
 
+/* Too narrow for the menu on one line. In em, so enlarged text counts too. */
+@custom-variant narrow (@media (width < 20em));
+@custom-variant roomy (@media (width >= 20em) and (height >= 30em));
+
 :root {
 	color-scheme: light dark;
 
@@ -28,6 +32,13 @@
 	--wave-2: light-dark(#1fae5b, #96e4b6);
 	--wave-3: light-dark(#0a7d3f, #78d19f);
 	--accent: var(--wave-3);
+
+	/* What the menu covers at the top of the screen while scrolling. */
+	--bar: 0rem;
+
+	@variant roomy {
+		--bar: 5rem;
+	}
 
 	--ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
 
@@ -59,9 +70,8 @@
 	--text-copy: 1.0625rem;
 }
 
-/* Styles that more than one page uses. */
 @utility heading {
-	@apply text-title leading-[1.1] font-semibold tracking-[-0.035em] text-balance;
+	@apply text-title leading-[1.1] font-semibold tracking-[-0.035em] text-balance narrow:wrap-break-word narrow:hyphens-auto;
 }
 
 @utility link {
@@ -85,6 +95,11 @@
 	::selection {
 		background: var(--ink);
 		color: var(--on-ink);
+	}
+
+	/* Keeps a focused link clear of the menu, with room for its outline. */
+	html {
+		scroll-padding-top: calc(var(--bar) + 0.5rem);
 	}
 
 	@media (prefers-reduced-motion: no-preference) {

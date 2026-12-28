@@ -22,6 +22,7 @@ Personal site: Next.js (App Router, static export), React, Tailwind CSS v4, Type
 - Each post is a folder, `content/blog/<slug>/`, served at `/blogs/<slug>`. It holds `post.mdx` and the post's pictures. The frontmatter needs `title`, `description` and `date`. There is no `/blogs` index page: the home page lists the posts.
 - `post.mdx` exports its pictures: `cover` for the card, `hero` (1536 px) and `heroSmall` (800 px) for the top of the post, and `share` (1200 x 630, JPEG) for the link preview. All are optional. `heroAlt` in the frontmatter describes the last three.
 - Headings, links and buttons that repeat across pages use the `heading`, `link` and `button` utilities in `globals.css`.
+- The menu stays on screen only when there is room (`roomy`), and moves above the content when it needs more than one line (`narrow`). Both variants, and `--bar`, the height the menu covers, are in `globals.css`.
 - Use a plain `<img>` with `width` and `height`. `next/image` cannot resize in a static export.
 
 ## Gotchas

@@ -2,7 +2,7 @@
 	content: '';
 	position: fixed;
 	inset: 0 0 auto;
-	height: 5rem;
+	height: var(--bar);
 	z-index: -1;
 	background: var(--page);
 	opacity: 0;

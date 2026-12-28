@@ -7,7 +7,6 @@
 	background: color-mix(in oklab, var(--accent) 26%, var(--surface));
 }
 
-/* The HTML that MDX makes from a post, in the type styles of About me. */
 .prose {
 	margin-top: 2.5em;
 	overflow-wrap: break-word;

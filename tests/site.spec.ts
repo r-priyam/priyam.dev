@@ -18,6 +18,11 @@ test('home page has its share tags and no script errors', async ({ page }) => {
 	expect(errors).toEqual([]);
 });
 
+test('the next section shows below the hero', async ({ page }) => {
+	await page.goto('/');
+	await expect(page.locator('#about h2')).toBeInViewport();
+});
+
 test('navigation follows the section on screen', async ({ page }) => {
 	await page.goto('/');
 	const about = page.getByRole('navigation').getByRole('link', { name: 'About me' });

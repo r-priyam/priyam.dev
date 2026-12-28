@@ -1,6 +1,6 @@
-import { RiArrowDownLine, RiMailLine } from '@remixicon/react';
+import { RiMailLine } from '@remixicon/react';
 import Link from 'next/link';
-import { Fragment } from 'react';
+import { Fragment, ViewTransition } from 'react';
 
 import avatar200 from '@/assets/avatar-200.webp';
 import avatar400 from '@/assets/avatar-400.webp';
@@ -55,7 +55,6 @@ const structuredData = {
 
 type Part = string | { text: string; href?: string };
 
-// Plain strings are soft; objects are picked out in the main text colour.
 const about: Part[][] = [
 	[
 		'I currently work at ',
@@ -85,23 +84,8 @@ const about: Part[][] = [
 	]
 ];
 
-// A link stays whole, so its underline has no seams. A no-break space after a one-letter word keeps
-// it from hanging at the end of a line.
-const wordsIn = (part: Part) => {
-	if (typeof part !== 'string' && part.href) return [part.text];
-	const text = typeof part === 'string' ? part : part.text;
-	return text.replace(/(?<=\b[AIa]) /g, '\u00A0').split(/( +)/);
-};
-const wordCount = about.flat().flatMap(wordsIn).length;
-
-let wordIndex = 0;
-const paragraphs = about.map((parts) =>
-	parts.map((part) => ({
-		href: typeof part === 'string' ? undefined : part.href,
-		strong: typeof part !== 'string',
-		words: wordsIn(part).map((word) => ({ word, place: (wordIndex++ / wordCount).toFixed(3) }))
-	}))
-);
+// A no-break space after a one-letter word keeps it from hanging at the end of a line.
+const noHanging = (text: string) => text.replace(/(?<=\b[AIa]) /g, '\u00A0');
 
 export default async function Home() {
 	const posts = await getPosts();
@@ -186,59 +170,38 @@ export default async function Home() {
 							</span>
 						</a>
 					</div>
-
-					<a
-						href="#about"
-						aria-label="Scroll to About me"
-						className={`${styles.more} ${styles.rise} absolute bottom-2 size-11 place-items-center rounded-full text-ink-soft transition-colors hover:text-ink`}
-					>
-						<RiArrowDownLine className="size-6" aria-hidden="true" />
-					</a>
 				</Card>
 
 				<section
 					id="about"
 					aria-label="About me"
-					className="flex scroll-mt-[calc(var(--bar)*-1)] flex-col items-center px-6 pt-28"
+					className="flex flex-col items-center px-6 pt-10 sm:-scroll-mt-10 sm:pt-20"
 				>
-					<div className={`${styles.copy} w-(--content-width)`}>
+					<div className="w-(--content-width)">
 						<h2 className="heading">Calm in a crisis, unreasonable about dessert.</h2>
 						<p className="mt-[0.8em] text-copy leading-[1.6] font-medium">
 							I’m {site.name}, a {site.role} in Bangalore.
 						</p>
 						<div className="mt-[1.8em] space-y-[1.25em] text-copy leading-[1.6] text-ink-soft">
-							{paragraphs.map((parts) => (
-								<p key={parts[0]?.words[0]?.place} className="text-pretty">
-									{parts.map(({ href, strong, words }) => {
-										const key = words[0]?.place;
-										const text = words.map(({ word, place }) => (
-											<span
-												key={place}
-												className={styles.word}
-												style={{ '--p': place }}
-											>
-												{word}
-											</span>
-										));
-										if (href) {
-											return (
-												<a
-													key={key}
-													href={href}
-													className="link whitespace-nowrap"
-												>
-													{text}
-												</a>
-											);
-										}
-										return (
-											<span
-												key={key}
-												className={
-													strong ? 'font-medium text-ink' : undefined
-												}
+							{about.map((parts) => (
+								<p
+									key={JSON.stringify(parts[0])}
+									className={`${styles.read} text-pretty`}
+								>
+									{parts.map((part) => {
+										if (typeof part === 'string') return noHanging(part);
+										const { text, href } = part;
+										return href ? (
+											<a
+												key={text}
+												href={href}
+												className="link whitespace-nowrap"
 											>
 												{text}
+											</a>
+										) : (
+											<span key={text} className="font-medium text-ink">
+												{noHanging(text)}
 											</span>
 										);
 									})}
@@ -303,14 +266,20 @@ export default async function Home() {
 												</span>
 											</div>
 										)}
-										<h3 className="text-lg leading-tight font-semibold tracking-[-0.02em] text-balance">
-											<Link
-												href={`/blogs/${slug}`}
-												className={styles['post-link']}
-											>
-												{title}
-											</Link>
-										</h3>
+										<ViewTransition
+											name={`post-${slug}`}
+											share="post-title"
+											default="none"
+										>
+											<h3 className="text-lg leading-tight font-semibold tracking-[-0.02em] text-balance">
+												<Link
+													href={`/blogs/${slug}`}
+													className={styles['post-link']}
+												>
+													{title}
+												</Link>
+											</h3>
+										</ViewTransition>
 										<p className="mt-3 text-sm leading-[1.6] text-pretty text-ink-soft">
 											{description}
 										</p>

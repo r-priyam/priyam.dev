@@ -61,7 +61,7 @@ export function Header({ current }: Props) {
 							key={id}
 							href={current ? `/#${id}` : `#${id}`}
 							aria-current={marked(id, i)}
-							className={`${styles.link} flex h-11 items-center px-2.5 text-sm font-medium tracking-[0.06em] whitespace-nowrap uppercase transition-colors duration-300 sm:px-6.5`}
+							className={`${styles.link} flex min-h-11 items-center px-2.5 text-sm font-medium tracking-[0.06em] whitespace-nowrap uppercase transition-colors duration-300 sm:px-6.5`}
 						>
 							{label}
 						</a>

@@ -1,5 +1,6 @@
 import type { Metadata, ResolvingMetadata } from 'next';
 import localFont from 'next/font/local';
+import { ViewTransition } from 'react';
 
 import avatar132 from '@/assets/avatar-132.webp';
 import { Footer } from '@/components/footer';
@@ -77,7 +78,10 @@ export default async function BlogPost({ params }: PageProps<'/blogs/[slug]'>) {
 				className="flex justify-center px-6 pt-30 pb-20 outline-none sm:pt-36 narrow:pt-8"
 			>
 				<article className="w-(--content-width)">
-					<h1 className="heading">{title}</h1>
+					{/* Keep this name the same as on the home page card, or the title stops animating. */}
+					<ViewTransition name={`post-${slug}`} share="post-title" default="none">
+						<h1 className="heading">{title}</h1>
+					</ViewTransition>
 					<div className="mt-6 flex items-center gap-3 text-sm text-ink-soft">
 						<span className={styles.photo}>
 							<img src={avatar132.src} alt="" width={132} height={132} />

@@ -1,9 +1,9 @@
 .hero {
-	--max-height: 56rem;
-	padding-block: 5.75rem 1rem;
+	--peek: 7.5rem;
+	--max-height: min(56rem, 100svh - var(--peek));
+	padding-block: 5.75rem 1.25rem;
 }
 
-/* The menu sits above the card here, not on it. */
 @media (width < 20em) {
 	.hero {
 		padding-top: 2.5rem;
@@ -11,7 +11,7 @@
 }
 
 .avatar {
-	--size: clamp(6.5rem, 40svh - 9rem, 12rem);
+	--size: clamp(6.5rem, 40svh - 10rem, 12rem);
 	position: relative;
 	flex: none;
 	width: var(--size);
@@ -58,25 +58,22 @@
 	display: block;
 }
 
+/* In em, so enlarged text counts too. */
+@media (width >= 22em) {
+	.line-1 {
+		white-space: nowrap;
+	}
+}
+
 .actions {
 	margin-top: clamp(1rem, 3.5svh, 2.25rem);
 }
 
-.more {
-	display: none;
-}
-
-@media (min-height: 700px) and (min-width: 721px), (min-height: 800px) {
-	.hero {
-		padding-bottom: 3.5rem;
-	}
-
-	.more {
-		display: grid;
-	}
-}
-
 @media (min-width: 721px) {
+	.hero {
+		--peek: 12.5rem;
+	}
+
 	.avatar {
 		--size: clamp(8.5rem, 22svh, 13rem);
 	}
@@ -90,22 +87,24 @@
 		margin-top: clamp(0.75rem, 2.4svh, 1.5rem);
 	}
 
-	.line-1 {
-		white-space: nowrap;
-	}
-
 	.actions {
 		margin-top: clamp(1.25rem, 4svh, 2.5rem);
 	}
 }
 
 @media (max-width: 720px) and (max-height: 700px) {
+	.headline {
+		margin-top: 0.875rem;
+	}
+
 	.lede {
+		margin-top: 0.75rem;
 		font-size: 1rem;
 	}
 
 	.actions {
-		gap: 1.25rem;
+		gap: 1rem;
+		margin-top: 1.125rem;
 	}
 }
 
@@ -133,10 +132,6 @@
 	.lede {
 		margin-top: 0.5rem;
 		font-size: 1rem;
-	}
-
-	.line-1 {
-		white-space: nowrap;
 	}
 
 	.actions {
@@ -248,10 +243,6 @@
 		animation-delay: 0.25s;
 	}
 
-	.more {
-		animation-delay: 0.35s;
-	}
-
 	.figure img {
 		animation: stand-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 	}
@@ -322,30 +313,25 @@
 
 @supports (animation-timeline: view()) {
 	@media (prefers-reduced-motion: no-preference) {
-		.copy {
-			view-timeline: --about;
-		}
-
-		/* Ends below 50%, so every word is dark before the section reaches the middle of the screen. */
-		.word {
+		.read {
 			animation: read linear both;
 		}
 
 		/* Keep in its own rule: the minifier folds a timeline into the shorthand, which browsers reject. */
-		.copy .word {
-			animation-timeline: --about;
-			animation-range: cover calc(12% + var(--p) * 32%) cover calc(16% + var(--p) * 32%);
+		p.read {
+			animation-timeline: view();
+			animation-range: cover 10% cover 40%;
 		}
 	}
 }
 
+/* Much below 0.72, the text drops under 4.5:1 contrast. */
 @keyframes read {
 	from {
-		color: var(--pale);
+		opacity: 0.72;
 	}
 }
 
-/* The dots show until the post has a picture. */
 .cover {
 	aspect-ratio: 16 / 10;
 	overflow: hidden;

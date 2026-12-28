@@ -88,7 +88,7 @@
 	}
 }
 
-@media (max-width: 720px) and (min-height: 501px) {
+@media (width < 22em) and (min-height: 501px) {
 	.strike-type {
 		display: grid;
 		justify-items: center;

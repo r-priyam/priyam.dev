@@ -7,7 +7,7 @@ Personal site: Next.js (App Router, static export), React, Tailwind CSS v4, Type
 - Never commit or push unless asked.
 - Commit messages follow Conventional Commits, plus a `post` type for blog content.
 - Run `pnpm check`, then `pnpm test`, before calling work done.
-- Use Serena for code navigation and edits. Its project config and memories are in `.serena/`.
+- Use Serena for code navigation and edits. Before writing code, read its `conventions_and_done` and `code_comments` memories, in `.serena/memories/`.
 - Use the latest version of every dependency.
 
 ## Conventions

@@ -2,5 +2,7 @@
 	"$schema": "./node_modules/wrangler/config-schema.json",
 	"name": "priyam-dev",
 	"compatibility_date": "2026-12-01",
-	"assets": { "directory": "./out", "not_found_handling": "404-page" }
+	"assets": { "directory": "./out", "not_found_handling": "404-page" },
+	// `wrangler preview` needs this block, even empty.
+	"previews": {}
 }

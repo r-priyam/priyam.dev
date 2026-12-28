@@ -1,7 +1,7 @@
 const BLEED = 56;
 const SWEEP_MS = 800;
 const JITTER_MS = 220;
-const LIFE_MS = 1600;
+export const LIFE_MS = 1600;
 
 export function blowAway(source: HTMLElement, canvas: HTMLCanvasElement) {
 	const context = canvas.getContext('2d', { willReadFrequently: true });
@@ -32,12 +32,13 @@ export function blowAway(source: HTMLElement, canvas: HTMLCanvasElement) {
 	write();
 
 	const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
-	const specks: ReturnType<typeof speck>[] = [];
+	const specks: Speck[] = [];
 	for (let i = 3; i < data.length; i += 4) {
 		if ((data[i] ?? 0) < 110) continue;
 		const pixel = (i - 3) / 4;
 		const x = (pixel % canvas.width) / scale;
-		specks.push(speck(x, Math.floor(pixel / canvas.width) / scale, (x - BLEED) / box.width));
+		const bornAt = ((x - BLEED) / box.width) * SWEEP_MS + Math.random() * JITTER_MS;
+		specks.push(speck(x, Math.floor(pixel / canvas.width) / scale, bornAt));
 	}
 
 	const startedAt = performance.now();
@@ -55,25 +56,17 @@ export function blowAway(source: HTMLElement, canvas: HTMLCanvasElement) {
 		write();
 		context.restore();
 
-		for (const { x, y, bornAt, life, driftX, driftY, phase, size } of specks) {
-			const age = (now - bornAt) / life;
-			if (age >= 1) continue;
-			if (age <= 0) {
+		for (const grain of specks) {
+			const { x, y } = grain;
+			if (now <= grain.bornAt) {
 				if ((x - BLEED) / box.width > now / SWEEP_MS) continue;
 				context.globalAlpha = 1;
 				context.fillStyle = ink;
 				context.fillRect(x, y, 1 / scale, 1 / scale);
 				continue;
 			}
-			const blown = age ** 1.4;
-			context.globalAlpha = 1 - age ** 2;
 			context.fillStyle = dust;
-			context.fillRect(
-				x + driftX * blown + Math.sin(phase + age * 5) * 4 * age,
-				y + driftY * blown + Math.cos(phase + age * 4) * 3 * age,
-				size,
-				size
-			);
+			drift(context, grain, now);
 		}
 		context.globalAlpha = 1;
 		if (now < SWEEP_MS + JITTER_MS + LIFE_MS) request = requestAnimationFrame(draw);
@@ -86,13 +79,29 @@ export function blowAway(source: HTMLElement, canvas: HTMLCanvasElement) {
 	};
 }
 
-const speck = (x: number, y: number, along: number) => ({
+type Speck = ReturnType<typeof speck>;
+
+export const speck = (x: number, y: number, bornAt: number) => ({
 	x,
 	y,
-	bornAt: along * SWEEP_MS + Math.random() * JITTER_MS,
+	bornAt,
 	life: LIFE_MS * (0.45 + Math.random() * 0.55),
 	driftX: 8 + Math.random() * 40,
 	driftY: -4 - Math.random() * 32,
 	phase: Math.random() * Math.PI * 2,
 	size: 0.5 + Math.random() * 0.6
 });
+
+export function drift(context: CanvasRenderingContext2D, grain: Speck, now: number, scale = 1) {
+	const { x, y, bornAt, life, driftX, driftY, phase, size } = grain;
+	const age = (now - bornAt) / life;
+	if (age <= 0 || age >= 1) return;
+	const blown = age ** 1.4 * scale;
+	context.globalAlpha = 1 - age ** 2;
+	context.fillRect(
+		x + driftX * blown + Math.sin(phase + age * 5) * 4 * age * scale,
+		y + driftY * blown + Math.cos(phase + age * 4) * 3 * age * scale,
+		size * scale,
+		size * scale
+	);
+}

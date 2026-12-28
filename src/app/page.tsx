@@ -1,6 +1,5 @@
 import { RiMailLine } from '@remixicon/react';
-import Link from 'next/link';
-import { Fragment, ViewTransition } from 'react';
+import { Fragment } from 'react';
 
 import avatar200 from '@/assets/avatar-200.webp';
 import avatar400 from '@/assets/avatar-400.webp';
@@ -16,6 +15,7 @@ import { site } from '@/lib/site';
 import { srcSet } from '@/lib/src-set';
 
 import { DustType } from './_home/dust-type';
+import { PostLink } from './_home/post-link';
 
 import styles from './page.module.css';
 
@@ -273,20 +273,11 @@ export default async function Home() {
 												</span>
 											</div>
 										)}
-										<ViewTransition
-											name={`post-${slug}`}
-											share="post-title"
-											default="none"
-										>
-											<h3 className="text-lg leading-tight font-semibold tracking-[-0.02em] text-balance">
-												<Link
-													href={`/blogs/${slug}`}
-													className={styles['post-link']}
-												>
-													{title}
-												</Link>
-											</h3>
-										</ViewTransition>
+										<h3 className="text-lg leading-tight font-semibold tracking-[-0.02em] text-balance">
+											<PostLink slug={slug} className={styles['post-link']}>
+												{title}
+											</PostLink>
+										</h3>
 										<p className="mt-3 text-sm leading-[1.6] text-pretty text-ink-soft">
 											{description}
 										</p>
@@ -294,14 +285,14 @@ export default async function Home() {
 											{published} · {minutes} min read
 										</p>
 										{/* A second link to the post, for the pointer only. */}
-										<Link
-											href={`/blogs/${slug}`}
+										<PostLink
+											slug={slug}
 											aria-hidden="true"
 											tabIndex={-1}
 											className={`${styles.lift} z-2 mt-auto button`}
 										>
 											Read blog
-										</Link>
+										</PostLink>
 									</div>
 								</article>
 							)

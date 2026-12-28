@@ -245,6 +245,27 @@ test('the headline shimmer repeats until Escape is pressed', async ({ page }) =>
 	}).toPass();
 });
 
+test('a post opens at its top, and the dust leaves nothing behind', async ({ page }) => {
+	await page.goto('/#blogs');
+	await page.getByText('Read blog').click();
+	const dust = page.locator('body > canvas');
+	await expect(dust).toBeAttached();
+	await expect(page).toHaveURL(post);
+	await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
+	await expect(dust).not.toBeAttached();
+	expect(await page.evaluate(() => scrollY)).toBe(0);
+	await page.goBack();
+	await expect(page.locator('#blogs article')).toBeInViewport();
+});
+
+test('with reduced motion a post opens without dust', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.goto('/#blogs');
+	await page.getByText('Read blog').click();
+	await expect(page.locator('body > canvas')).not.toBeAttached({ timeout: 100 });
+	await expect(page).toHaveURL(post);
+});
+
 for (const way of ['Escape', 'click']) {
 	test(`${way} stops both animations, also after a visit to a post`, async ({ page }) => {
 		await page.goto('/');

@@ -41,6 +41,32 @@
 	}
 }
 
+@media (prefers-reduced-motion: no-preference) {
+	.arrive > * {
+		animation: arrive 1.2s cubic-bezier(0.25, 0.6, 0.2, 1) calc(var(--step, 3) * 140ms)
+			backwards;
+	}
+
+	.arrive > :nth-child(1) {
+		--step: 0;
+	}
+
+	.arrive > :nth-child(2) {
+		--step: 1;
+	}
+
+	.arrive > :nth-child(3) {
+		--step: 2;
+	}
+}
+
+@keyframes arrive {
+	from {
+		opacity: 0;
+		transform: translateY(18px);
+	}
+}
+
 .photo {
 	flex: none;
 	width: 2.75rem;

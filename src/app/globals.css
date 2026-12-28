@@ -112,11 +112,6 @@
 	animation-timing-function: ease-in-out;
 }
 
-::view-transition-group(.post-title) {
-	animation-duration: 0.4s;
-	animation-timing-function: var(--ease-out);
-}
-
 @media (prefers-reduced-motion: reduce) {
 	::view-transition-group(*),
 	::view-transition-old(*),

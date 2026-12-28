@@ -23,9 +23,7 @@ interface PostModule {
 	};
 	/** The picture on the home page card: `export { default as cover } from './cover.webp';` */
 	cover?: StaticImageData;
-	/** A copy of `cover`, 960 px wide. */
 	coverSmall?: StaticImageData;
-	/** The picture at the top of the post, 1536 px wide, and copies 1040 px and 800 px wide. */
 	hero?: StaticImageData;
 	heroMedium?: StaticImageData;
 	heroSmall?: StaticImageData;
@@ -61,7 +59,7 @@ async function loadPost(slug: string) {
 	};
 }
 
-/** Every post in `content/blog`, newest first. The folder name is the slug. */
+/** Newest first. */
 export async function getPosts() {
 	const entries = await readdir(folder, { withFileTypes: true });
 	const slugs = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);

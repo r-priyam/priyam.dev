@@ -25,7 +25,6 @@ let latest: ViewTransition | undefined;
 function switchTheme() {
 	const root = document.documentElement;
 	const theme = isDark() ? 'light' : 'dark';
-	// Going back to the system's own theme drops the choice, so the site follows the system again.
 	const followSystem = systemDark().matches === (theme === 'dark');
 	const apply = () => {
 		if (followSystem) delete root.dataset.theme;

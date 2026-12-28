@@ -5,7 +5,7 @@ import { useEffect, useRef, type ComponentPropsWithoutRef } from 'react';
 import styles from './card.module.css';
 
 /**
- * A full-screen rounded card with the dot grid. The light rests on the child marked `data-light`.
+ * The light rests on the child marked `data-light`.
  * Clips with `overflow: clip`, because `hidden` would stop scroll-driven animations inside it.
  */
 export function Card({ className = '', children, ...props }: ComponentPropsWithoutRef<'section'>) {

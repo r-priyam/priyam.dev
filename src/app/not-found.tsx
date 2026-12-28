@@ -17,7 +17,7 @@ export default function NotFound() {
 				<p className="mt-4 text-copy text-balance text-ink-soft">
 					The link may be old, or the address has a typo.
 				</p>
-				<Link href="/" className="mt-8 button">
+				<Link href="/" prefetch={false} className="mt-8 button">
 					Go to the home page
 				</Link>
 			</Card>

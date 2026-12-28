@@ -13,6 +13,7 @@ import { SocialLinks } from '@/components/social-links';
 import { typeHeadline } from '@/lib/headline';
 import { getPosts } from '@/lib/posts';
 import { site } from '@/lib/site';
+import { srcSet } from '@/lib/src-set';
 
 import { StrikeType } from './_home/strike-type';
 
@@ -262,6 +263,7 @@ export default async function Home() {
 								title,
 								description,
 								cover,
+								coverSmall,
 								month,
 								minutes,
 								series,
@@ -276,6 +278,8 @@ export default async function Home() {
 										{cover && (
 											<img
 												src={cover.src}
+												srcSet={srcSet(coverSmall, cover)}
+												sizes="(min-width: 648px) 574px, calc(100vw - 4.625rem)"
 												alt=""
 												width={cover.width}
 												height={cover.height}

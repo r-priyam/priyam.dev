@@ -23,8 +23,11 @@ interface PostModule {
 	};
 	/** The picture on the home page card: `export { default as cover } from './cover.webp';` */
 	cover?: StaticImageData;
-	/** The picture at the top of the post, 1536 px wide, and a copy 800 px wide. */
+	/** A copy of `cover`, 960 px wide. */
+	coverSmall?: StaticImageData;
+	/** The picture at the top of the post, 1536 px wide, and copies 1040 px and 800 px wide. */
 	hero?: StaticImageData;
+	heroMedium?: StaticImageData;
 	heroSmall?: StaticImageData;
 	/** The link preview, 1200 x 630. Not WebP: some apps cannot show it. */
 	share?: StaticImageData;
@@ -35,7 +38,8 @@ async function loadPost(slug: string) {
 		readFile(path.join(folder, slug, 'post.mdx'), 'utf8'),
 		import(`../../content/blog/${slug}/post.mdx`) as Promise<PostModule>
 	]);
-	const { default: Body, frontmatter, cover, hero, heroSmall, share } = post;
+	const { default: Body, frontmatter, cover, coverSmall, share } = post;
+	const { hero, heroMedium, heroSmall } = post;
 	const text = source.replace(/^---\n.*?\n---\n/s, '');
 
 	return {
@@ -43,7 +47,9 @@ async function loadPost(slug: string) {
 		slug,
 		Body,
 		cover,
+		coverSmall,
 		hero,
+		heroMedium,
 		heroSmall,
 		share,
 		month: new Intl.DateTimeFormat('en', {

@@ -1,11 +1,12 @@
 import type { Metadata, ResolvingMetadata } from 'next';
 import localFont from 'next/font/local';
 
-import avatar200 from '@/assets/avatar-200.webp';
+import avatar132 from '@/assets/avatar-132.webp';
 import { Footer } from '@/components/footer';
 import { Header } from '@/components/header/header';
 import { getPost, getPosts } from '@/lib/posts';
 import { site } from '@/lib/site';
+import { srcSet } from '@/lib/src-set';
 
 import styles from './page.module.css';
 
@@ -14,7 +15,9 @@ const italic = localFont({
 	src: '../../../../node_modules/geist/dist/fonts/geist-sans/Geist-Italic.woff2',
 	variable: '--font-geist-italic',
 	style: 'italic',
-	weight: '400'
+	weight: '400',
+	// The home page shares this CSS file, and would preload a font it never shows.
+	preload: false
 });
 
 export const dynamicParams = false;
@@ -48,7 +51,7 @@ export async function generateMetadata(
 export default async function BlogPost({ params }: PageProps<'/blogs/[slug]'>) {
 	const post = await getPost((await params).slug);
 	const { slug, title, description, date, month, minutes, Body } = post;
-	const { series, part, parts, hero, heroSmall, heroAlt, share } = post;
+	const { series, part, parts, hero, heroMedium, heroSmall, heroAlt, share } = post;
 
 	const structuredData = {
 		'@context': 'https://schema.org',
@@ -77,7 +80,7 @@ export default async function BlogPost({ params }: PageProps<'/blogs/[slug]'>) {
 					<h1 className="heading">{title}</h1>
 					<div className="mt-6 flex items-center gap-3 text-sm text-ink-soft">
 						<span className={styles.photo}>
-							<img src={avatar200.src} alt="" width={200} height={200} />
+							<img src={avatar132.src} alt="" width={132} height={132} />
 						</span>
 						<div>
 							<p>
@@ -97,10 +100,7 @@ export default async function BlogPost({ params }: PageProps<'/blogs/[slug]'>) {
 					{hero && (
 						<img
 							src={hero.src}
-							srcSet={
-								heroSmall &&
-								`${heroSmall.src} ${heroSmall.width}w, ${hero.src} ${hero.width}w`
-							}
+							srcSet={srcSet(heroSmall, heroMedium, hero)}
 							sizes="(min-width: 648px) 600px, calc(100vw - 3rem)"
 							alt={heroAlt}
 							width={hero.width}

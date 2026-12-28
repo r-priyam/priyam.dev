@@ -61,7 +61,7 @@ export function ThemeToggle() {
 			title="Dark mode"
 			aria-pressed={dark}
 			onClick={switchTheme}
-			className="grid size-14 cursor-pointer place-items-center rounded-full border-[1.5px] border-line bg-chip transition-transform duration-300 hover:-rotate-18 motion-reduce:transition-none"
+			className="grid size-11 cursor-pointer place-items-center rounded-full transition-transform duration-300 hover:-rotate-18 motion-reduce:transition-none"
 		>
 			{/* CSS picks the icon, so the right one shows before React starts. */}
 			<RiMoonLine className="size-6 dark:hidden" aria-hidden="true" />

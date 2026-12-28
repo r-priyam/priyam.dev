@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { ThemeToggle } from '@/components/theme-toggle';
 
@@ -14,9 +14,6 @@ const links = [
 export function Header() {
 	const [active, setActive] = useState(0);
 	const [scrolled, setScrolled] = useState(false);
-	const [ready, setReady] = useState(false);
-	const nav = useRef<HTMLElement>(null);
-	const pill = useRef<HTMLSpanElement>(null);
 
 	useEffect(() => {
 		const sections = links.map(({ id }) => document.getElementById(id));
@@ -32,42 +29,18 @@ export function Header() {
 		return () => removeEventListener('scroll', onScroll);
 	}, []);
 
-	useEffect(() => {
-		const element = nav.current;
-		if (!element) return;
-		const observer = new ResizeObserver(() => {
-			const link = element.querySelectorAll('a')[active];
-			if (!link || !pill.current) return;
-			pill.current.style.width = `${link.offsetWidth}px`;
-			pill.current.style.transform = `translateX(${link.offsetLeft}px)`;
-			requestAnimationFrame(() => setReady(true));
-		});
-		observer.observe(element);
-		return () => observer.disconnect();
-	}, [active]);
-
 	return (
 		<header
 			data-scrolled={scrolled || undefined}
-			className={`${styles.header} fixed inset-x-0 top-9 z-10 flex items-center justify-between px-6 transition-[top] duration-300 data-scrolled:top-3 motion-reduce:transition-none sm:justify-center sm:px-11`}
+			className={`${styles.header} fixed inset-x-0 top-9 z-10 flex items-center justify-between px-6 transition-[top] duration-300 data-scrolled:top-4.5 motion-reduce:transition-none sm:justify-center sm:px-11`}
 		>
-			<nav
-				ref={nav}
-				aria-label="Main"
-				data-ready={ready || undefined}
-				className={`${styles.nav} relative flex rounded-full border-[1.5px] border-line bg-chip p-[4.5px] shadow-xs`}
-			>
-				<span
-					ref={pill}
-					className={`${styles.pill} absolute left-0 h-11 rounded-full bg-ink`}
-					aria-hidden="true"
-				/>
+			<nav aria-label="Main" className="flex">
 				{links.map(({ id, label }, i) => (
 					<a
 						key={id}
 						href={`#${id}`}
 						aria-current={i === active ? 'location' : undefined}
-						className={`${styles.link} relative flex h-11 items-center rounded-full px-4 text-sm font-medium tracking-[0.06em] whitespace-nowrap uppercase transition-colors duration-300 sm:px-6.5`}
+						className={`${styles.link} flex h-11 items-center px-4 text-sm font-medium tracking-[0.06em] whitespace-nowrap uppercase transition-colors duration-300 sm:px-6.5`}
 					>
 						{label}
 					</a>

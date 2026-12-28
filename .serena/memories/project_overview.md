@@ -4,7 +4,7 @@ Personal site. Next.js 16 (App Router, static export), React 19, Tailwind CSS v4
 
 - `src/app/layout.tsx`: font, SEO defaults, pre-paint theme script.
 - `src/app/page.tsx`: the home page. Hero, headline and About me are inline; styles in `page.module.css`.
-- `src/app/_home/`: client components used only by the home page. Header (nav, sliding pill), StrikeType (tagline that strikes and retypes).
+- `src/app/_home/`: client components used only by the home page. Header (nav that follows the section on screen), StrikeType (tagline that strikes and retypes).
 - `src/app/not-found.tsx`, `sitemap.ts`, `robots.ts`.
 - `src/app/globals.css`: colour tokens with `light-dark()`, mapped to Tailwind in `@theme inline`.
 - `src/components/`: shared only. Card (rounded card, dot grid, cursor light), ThemeToggle.

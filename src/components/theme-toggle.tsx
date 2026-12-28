@@ -25,12 +25,16 @@ let latest: ViewTransition | undefined;
 function switchTheme() {
 	const root = document.documentElement;
 	const theme = isDark() ? 'light' : 'dark';
+	// Going back to the system's own theme drops the choice, so the site follows the system again.
+	const followSystem = systemDark().matches === (theme === 'dark');
 	const apply = () => {
-		root.dataset.theme = theme;
+		if (followSystem) delete root.dataset.theme;
+		else root.dataset.theme = theme;
 	};
 
 	try {
-		localStorage.setItem('theme', theme);
+		if (followSystem) localStorage.removeItem('theme');
+		else localStorage.setItem('theme', theme);
 	} catch {
 		// Storage is blocked: the choice lasts until the page is closed.
 	}
@@ -57,7 +61,6 @@ export function ThemeToggle() {
 	return (
 		<button
 			type="button"
-			aria-label="Dark mode"
 			title="Dark mode"
 			aria-pressed={dark}
 			onClick={switchTheme}

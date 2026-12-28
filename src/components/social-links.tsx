@@ -21,7 +21,6 @@ export function SocialLinks({ className, linkClassName }: Props) {
 					<a
 						href={href}
 						rel="me"
-						aria-label={label}
 						title={label}
 						className={`grid place-items-center rounded-full ${linkClassName}`}
 					>

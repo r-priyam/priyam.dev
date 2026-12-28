@@ -140,6 +140,20 @@ test('theme choice survives a reload', async ({ page }) => {
 	await expect(toggle).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('switching back to the system theme follows the system again', async ({ page }) => {
+	await page.emulateMedia({ colorScheme: 'light' });
+	await page.goto('/');
+	const toggle = page.getByRole('button', { name: 'Dark mode' });
+	await toggle.click();
+	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+	await toggle.click();
+	await expect(page.locator('html')).not.toHaveAttribute('data-theme');
+	await page.emulateMedia({ colorScheme: 'dark' });
+	await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+	await page.reload();
+	await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('Escape skips the tagline animation to its last phrase', async ({ page }) => {
 	await page.goto('/');
 	const tagline = page.locator('[data-visible]');

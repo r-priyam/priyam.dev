@@ -28,7 +28,12 @@ const themeScript = `try {
 export default function RootLayout({ children }: LayoutProps<'/'>) {
 	return (
 		// The theme script changes this element before React starts.
-		<html lang="en" className={GeistSans.variable} suppressHydrationWarning>
+		<html
+			lang="en"
+			className={GeistSans.variable}
+			data-scroll-behavior="smooth"
+			suppressHydrationWarning
+		>
 			<head>
 				<script dangerouslySetInnerHTML={{ __html: themeScript }} />
 			</head>

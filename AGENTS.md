@@ -19,6 +19,10 @@ Personal site: Next.js (App Router, static export), React, Tailwind CSS v4, Type
 - Every animation needs a `prefers-reduced-motion` fallback that shows the final state.
 - Icons come from `@remixicon/react`. Do not add SVG files for icons.
 - Site details live in `src/lib/site.ts`.
+- Each post is a folder, `content/blog/<slug>/`, served at `/blogs/<slug>`. It holds `post.mdx` and the post's pictures. The frontmatter needs `title`, `description` and `date`. There is no `/blogs` index page: the home page lists the posts.
+- `post.mdx` exports its pictures: `cover` for the card, `hero` (1536 px) and `heroSmall` (800 px) for the top of the post, and `share` (1200 x 630, JPEG) for the link preview. All are optional. `heroAlt` in the frontmatter describes the last three.
+- Headings, links and buttons that repeat across pages use the `heading`, `link` and `button` utilities in `globals.css`.
+- Use a plain `<img>` with `width` and `height`. `next/image` cannot resize in a static export.
 
 ## Gotchas
 

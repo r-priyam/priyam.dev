@@ -3,6 +3,8 @@ import { expect, test } from '@playwright/test';
 
 import { site } from '../src/lib/site';
 
+const post = '/blogs/failed-three-papers-started-building';
+
 test('home page has its share tags and no script errors', async ({ page }) => {
 	const errors: Error[] = [];
 	page.on('pageerror', (error) => errors.push(error));
@@ -21,7 +23,26 @@ test('navigation follows the section on screen', async ({ page }) => {
 	const about = page.getByRole('navigation').getByRole('link', { name: 'About me' });
 	await about.click();
 	await expect(about).toHaveAttribute('aria-current', 'location');
-	await expect(page.getByRole('heading', { level: 2 })).toBeInViewport();
+	await expect(page.locator('#about h2')).toBeInViewport();
+});
+
+test('a blog card on the home page opens its post', async ({ page }) => {
+	await page.goto('/#blogs');
+	const card = page.locator('#blogs article').first();
+	const title = await card.getByRole('heading').innerText();
+	await card.click();
+	await expect(page).toHaveURL(/\/blogs\/[\w-]+$/);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+	await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/blogs\//);
+	await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+		'content',
+		new RegExp(`^${site.url}/.+\\.jpg$`)
+	);
+	await page
+		.getByRole('navigation', { name: 'Main' })
+		.getByRole('link', { name: 'About me' })
+		.click();
+	await expect(page.locator('#about h2')).toBeInViewport();
 });
 
 test('theme choice survives a reload', async ({ page }) => {
@@ -56,7 +77,9 @@ test('unknown addresses get the 404 page', async ({ page }) => {
 });
 
 test('sitemap, robots and security headers are served', async ({ request }) => {
-	expect(await (await request.get('/sitemap.xml')).text()).toContain(`<loc>${site.url}</loc>`);
+	const sitemap = await (await request.get('/sitemap.xml')).text();
+	expect(sitemap).toContain(`<loc>${site.url}</loc>`);
+	expect(sitemap).toContain(`<loc>${site.url}${post}</loc>`);
 	expect(await (await request.get('/robots.txt')).text()).toContain(`${site.url}/sitemap.xml`);
 	const headers = (await request.get('/')).headers();
 	expect(headers['x-content-type-options']).toBe('nosniff');
@@ -64,9 +87,11 @@ test('sitemap, robots and security headers are served', async ({ request }) => {
 });
 
 for (const colorScheme of ['light', 'dark'] as const) {
-	test(`no accessibility problems in ${colorScheme} mode`, async ({ page }) => {
-		await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-		await page.goto('/');
-		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-	});
+	for (const path of ['/', post]) {
+		test(`no accessibility problems on ${path} in ${colorScheme} mode`, async ({ page }) => {
+			await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+			await page.goto(path);
+			expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+		});
+	}
 }

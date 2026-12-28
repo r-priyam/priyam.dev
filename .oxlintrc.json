@@ -10,6 +10,7 @@
 		"prefer-const": "error",
 		"import/no-cycle": "error",
 		"import/no-unassigned-import": "off",
+		"nextjs/no-img-element": "off",
 		"react/react-in-jsx-scope": "off",
 		"jsx-a11y/control-has-associated-label": ["error", { "depth": 3 }],
 		"typescript/consistent-type-imports": "error",

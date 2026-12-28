@@ -1,4 +1,5 @@
 import { RiArrowDownLine, RiGithubFill, RiLinkedinFill, RiTwitterXFill } from '@remixicon/react';
+import Link from 'next/link';
 import { Fragment } from 'react';
 
 import avatar200 from '@/assets/avatar-200.webp';
@@ -6,10 +7,11 @@ import avatar400 from '@/assets/avatar-400.webp';
 import avatar800 from '@/assets/avatar-800.webp';
 import avatar1024 from '@/assets/avatar-1024.webp';
 import { Card } from '@/components/card/card';
+import { Header } from '@/components/header/header';
 import { typeHeadline } from '@/lib/headline';
+import { getPosts } from '@/lib/posts';
 import { site } from '@/lib/site';
 
-import { Header } from './_home/header';
 import { StrikeType } from './_home/strike-type';
 
 import styles from './page.module.css';
@@ -104,7 +106,9 @@ const paragraphs = about.map((parts) =>
 	}))
 );
 
-export default function Home() {
+export default async function Home() {
+	const posts = await getPosts();
+
 	return (
 		<>
 			{/* Wait for the whole hero before the first paint, so its centred content never jumps. */}
@@ -113,22 +117,15 @@ export default function Home() {
 				type="application/ld+json"
 				dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
 			/>
-			<a
-				href="#main"
-				className="fixed top-4 left-4 z-20 -translate-y-24 rounded-full bg-ink px-6 py-3 text-sm font-medium text-on-ink focus:translate-y-0"
-			>
-				Skip to content
-			</a>
 			<Header />
 			<main id="main" tabIndex={-1} className="outline-none">
 				<Card id="home" className={styles.hero}>
 					<div className={styles.avatar} data-light>
 						<div className={styles.figure}>
-							{/* oxlint-disable-next-line nextjs/no-img-element -- a static export cannot resize images */}
 							<img
 								src={avatar1024.src}
 								srcSet={`${avatar200.src} 200w, ${avatar400.src} 400w, ${avatar800.src} 800w`}
-								sizes="(min-width: 721px) clamp(155px, 31svh, 405px), 202px"
+								sizes="(min-width: 721px) clamp(155px, 25svh, 237px), 219px"
 								alt={`Illustrated portrait of ${site.name}`}
 								width={1024}
 								height={1024}
@@ -178,9 +175,9 @@ export default function Home() {
 					</p>
 
 					<div
-						className={`${styles.actions} ${styles.rise} flex flex-col items-center gap-8 sm:flex-row sm:gap-12`}
+						className={`${styles.actions} ${styles.rise} flex flex-col items-center gap-8 sm:flex-row sm:gap-10`}
 					>
-						<ul className="flex gap-5 sm:gap-6">
+						<ul className="flex gap-4">
 							{social.map(({ label, href, Icon }) => (
 								<li key={label}>
 									<a
@@ -188,20 +185,17 @@ export default function Home() {
 										rel="me"
 										aria-label={label}
 										title={label}
-										className={`${styles.lift} grid size-15 place-items-center rounded-full border-[1.5px] border-line bg-chip`}
+										className={`${styles.lift} grid size-12 place-items-center rounded-full border-[1.5px] border-line bg-chip`}
 									>
-										<Icon className="size-7.5" aria-hidden="true" />
+										<Icon className="size-6" aria-hidden="true" />
 									</a>
 								</li>
 							))}
 						</ul>
-						<a
-							href={mail}
-							className={`${styles.cta} ${styles.lift} flex h-15 items-center rounded-full border border-transparent bg-ink px-6 text-sm font-medium tracking-[0.06em] text-on-ink`}
-						>
+						<a href={mail} className={`${styles.cta} ${styles.lift} button`}>
 							<span className={styles['cta-text']}>
-								<span className="uppercase">Get in touch</span>
-								<span className="tracking-normal">{site.email}</span>
+								<span>Get in touch</span>
+								<span className="tracking-normal normal-case">{site.email}</span>
 							</span>
 						</a>
 					</div>
@@ -220,20 +214,12 @@ export default function Home() {
 					aria-label="About me"
 					className="flex min-h-svh flex-col items-center justify-center px-6 pt-28 pb-20"
 				>
-					<div className={`${styles.copy} w-(--about-width)`}>
-						<h2
-							className={`${styles.title} leading-[1.1] font-semibold tracking-[-0.035em] text-balance`}
-						>
-							Calm in a crisis, unreasonable about dessert.
-						</h2>
-						<p
-							className={`${styles.text} mt-[0.8em] leading-normal font-medium tracking-[-0.01em]`}
-						>
+					<div className={`${styles.copy} w-(--content-width)`}>
+						<h2 className="heading">Calm in a crisis, unreasonable about dessert.</h2>
+						<p className="mt-[0.8em] text-copy leading-[1.6] font-medium">
 							I’m {site.name}, a {site.role} in Bangalore.
 						</p>
-						<div
-							className={`${styles.text} mt-[1.8em] space-y-[1em] leading-normal tracking-[-0.01em] text-ink-soft`}
-						>
+						<div className="mt-[1.8em] space-y-[1.25em] text-copy leading-[1.6] text-ink-soft">
 							{paragraphs.map((parts) => (
 								<p key={parts[0]?.words[0]?.place} className="text-pretty">
 									{parts.map(({ href, strong, words }) => {
@@ -252,7 +238,7 @@ export default function Home() {
 												<a
 													key={key}
 													href={href}
-													className="font-medium whitespace-nowrap text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink"
+													className="link whitespace-nowrap"
 												>
 													{text}
 												</a>
@@ -272,6 +258,84 @@ export default function Home() {
 								</p>
 							))}
 						</div>
+					</div>
+				</section>
+
+				<section
+					id="blogs"
+					aria-labelledby="blogs-title"
+					className="flex min-h-svh flex-col items-center justify-center px-6 pt-28 pb-20"
+				>
+					<h2 id="blogs-title" className="heading">
+						My blogs
+					</h2>
+					<div className="mt-10 flex w-(--content-width) flex-wrap justify-center gap-4">
+						{posts.map(
+							({
+								slug,
+								title,
+								description,
+								cover,
+								month,
+								minutes,
+								part,
+								parts = 0
+							}) => (
+								<article
+									key={slug}
+									className={`${styles.post} relative flex w-full flex-col rounded-[2rem] border border-line bg-surface p-3 sm:w-[calc(50%-0.5rem)]`}
+								>
+									<div className={styles.cover}>
+										{cover && (
+											<img
+												src={cover.src}
+												alt=""
+												width={cover.width}
+												height={cover.height}
+												loading="lazy"
+											/>
+										)}
+									</div>
+									<div className="flex grow flex-col items-start px-2 pt-5 pb-2">
+										{part && (
+											<div className="mb-3 flex items-center gap-3 text-sm text-ink-soft">
+												<p>
+													Part {part} of {parts}
+												</p>
+												<span aria-hidden="true" className="flex gap-1">
+													{Array.from({ length: parts }, (_, i) => (
+														<span
+															key={i}
+															className={`h-1 w-5 rounded-full ${i < part ? 'bg-accent' : 'bg-line'}`}
+														/>
+													))}
+												</span>
+											</div>
+										)}
+										<h3 className="text-lg leading-tight font-semibold tracking-[-0.02em] text-balance">
+											<Link
+												href={`/blogs/${slug}`}
+												className={styles['post-link']}
+											>
+												{title}
+											</Link>
+										</h3>
+										<p className="mt-3 text-sm leading-[1.6] text-pretty text-ink-soft">
+											{description}
+										</p>
+										<span
+											aria-hidden="true"
+											className={`${styles.lift} mt-6 button`}
+										>
+											Read blog
+										</span>
+										<p className="mt-auto pt-6 text-sm text-ink-soft">
+											{month} · {minutes} min read
+										</p>
+									</div>
+								</article>
+							)
+						)}
 					</div>
 				</section>
 			</main>

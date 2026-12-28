@@ -31,10 +31,10 @@
 
 	--ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
 
-	/* The hero headline from tablet up. Its line is 7.82em wide, and About Me shares that width. */
-	--headline-size: clamp(2.75rem, min(7.4vw, 13svh), 11rem);
-	--headline-width: calc(var(--headline-size) * 7.82);
-	--about-width: min(100vw - 3rem, max(52rem, var(--headline-width)));
+	/* One reading column for the whole site, near 70 characters wide. */
+	--content-width: min(100vw - 3rem, 37.5rem);
+	/* The hero headline from tablet up. Its line is 7.82em wide, so it fills the column. */
+	--headline-size: min(var(--content-width) / 7.82, 13svh);
 }
 
 :root[data-theme='light'] {
@@ -55,14 +55,24 @@
 	--color-chip: var(--chip);
 	--color-line: var(--line);
 	--color-accent: var(--accent);
+	--text-title: 2rem;
+	--text-copy: 1.0625rem;
+}
+
+/* Styles that more than one page uses. */
+@utility heading {
+	@apply text-title leading-[1.1] font-semibold tracking-[-0.035em] text-balance;
+}
+
+@utility link {
+	@apply font-medium text-ink underline decoration-accent decoration-[1.5px] underline-offset-4 hover:decoration-ink;
+}
+
+@utility button {
+	@apply flex h-12 items-center rounded-full border border-transparent bg-ink px-6 text-sm font-medium tracking-[0.06em] text-on-ink uppercase;
 }
 
 @layer base {
-	/* Past a 1080p screen, everything sized in rem grows with the window. */
-	html {
-		font-size: clamp(100%, min(0.83vw, 1.48svh), 150%);
-	}
-
 	body {
 		@apply bg-page font-sans text-ink antialiased;
 	}

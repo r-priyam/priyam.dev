@@ -30,7 +30,10 @@ The tests need browsers once: `pnpm exec playwright install chromium webkit`.
 
 - `src/app/`: pages, layout, sitemap and global styles
 - `src/app/_home/`: parts used only by the home page
+- `src/app/blogs/[slug]/`: the blog post page
+- `content/blog/`: one folder per post, with its text and pictures; `my-post/post.mdx` is `/blogs/my-post`
 - `src/components/`: parts shared between pages
+- `src/lib/posts.ts`: loads the posts for the home page, post pages and sitemap
 - `src/lib/site.ts`: name, role, description, email and social links
 - `public/_headers`: headers Cloudflare adds to responses
 

@@ -38,6 +38,9 @@ async function loadPost(slug: string) {
 	]);
 	const { default: Body, frontmatter, cover, coverSmall, share } = post;
 	const { hero, heroMedium, heroSmall } = post;
+	if ((hero || share) && !frontmatter.heroAlt) {
+		throw new Error(`${slug} has a hero or share picture, so it needs heroAlt`);
+	}
 	const text = source.replace(/^---\n.*?\n---\n/s, '');
 
 	return {

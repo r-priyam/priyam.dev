@@ -20,7 +20,7 @@ Personal site: Next.js (App Router, static export), React, Tailwind CSS v4, Type
 - Icons come from `@remixicon/react`. Do not add SVG files for icons.
 - Site details live in `src/lib/site.ts`.
 - Each post is a folder, `content/blog/<slug>/`, served at `/blogs/<slug>`. It holds `post.mdx` and the post's pictures. The frontmatter needs `title`, `description` and `date`. There is no `/blogs` index page: the home page lists the posts.
-- `post.mdx` exports its pictures: `cover` (1200 px) and `coverSmall` (960 px) for the card, `hero` (1536 px), `heroMedium` (1040 px) and `heroSmall` (800 px) for the top of the post, and `share` (1200 x 630, JPEG) for the link preview. All are optional. `heroAlt` in the frontmatter describes the hero and `share`.
+- `post.mdx` exports its pictures: `cover` (1200 px) and `coverSmall` (960 px) for the card, `hero` (1536 px), `heroMedium` (1040 px) and `heroSmall` (800 px) for the top of the post, and `share` (1200 x 630, JPEG) for the link preview. All are optional. `heroAlt` in the frontmatter describes the hero and `share`, and the build fails without it when either exists.
 - Headings, links and buttons that repeat across pages use the `heading`, `link` and `button` utilities in `globals.css`.
 - The menu stays on screen only when there is room (`roomy`), and moves above the content when it needs more than one line (`narrow`). Both variants, and `--bar`, the height the menu covers, are in `globals.css`.
 - Use a plain `<img>` with `width` and `height`. `next/image` cannot resize in a static export.

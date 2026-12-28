@@ -59,7 +59,7 @@ export default async function BlogPost({ params }: PageProps<'/blogs/[slug]'>) {
 		'@type': 'BlogPosting',
 		'headline': title,
 		description,
-		'datePublished': date,
+		'datePublished': new Date(date).toISOString(),
 		'image': share && `${site.url}${share.src}`,
 		'url': `${site.url}/blogs/${slug}`,
 		'author': { '@type': 'Person', 'name': site.name, 'url': site.url }

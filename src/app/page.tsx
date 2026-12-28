@@ -168,7 +168,7 @@ export default function Home() {
 					</p>
 
 					<div
-						className={`${styles.actions} ${styles.rise} flex flex-col items-center gap-5 sm:flex-row sm:gap-6`}
+						className={`${styles.actions} ${styles.rise} flex flex-col items-center gap-8 sm:flex-row sm:gap-12`}
 					>
 						<ul className="flex gap-5 sm:gap-6">
 							{social.map(({ label, href, Icon }) => (

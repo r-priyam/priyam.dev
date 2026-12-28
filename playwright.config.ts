@@ -7,7 +7,7 @@ export default defineConfig({
 	use: { baseURL: 'http://localhost:3100' },
 	projects: [
 		{ name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-		{ name: 'phone', use: { ...devices['iPhone 15'] } }
+		{ name: 'phone', use: { ...devices['Pixel 7'] } }
 	],
 	webServer: {
 		command: 'pnpm preview --port 3100',

@@ -24,7 +24,7 @@ pnpm dev
 | `pnpm check`     | Format check, lint, types and build     |
 | `pnpm test`      | Browser tests against the built site    |
 
-The tests need browsers once: `pnpm exec playwright install chromium webkit`.
+The tests need a browser once: `pnpm exec playwright install --only-shell chromium`.
 
 ## Structure
 

@@ -78,8 +78,7 @@ test('the menu marks Blogs at the end of the page on a tall screen', async ({ pa
 	await expect(blogs).toHaveAttribute('aria-current', 'location');
 });
 
-test('Tab continues from the section a menu link opens', async ({ page, browserName }) => {
-	test.skip(browserName === 'webkit', 'Safari does not Tab to links by default');
+test('Tab continues from the section a menu link opens', async ({ page }) => {
 	await page.goto('/');
 	await page.getByRole('navigation').getByRole('link', { name: 'About me' }).press('Enter');
 	await expect(page).toHaveURL('/#about');
@@ -99,8 +98,7 @@ for (const path of ['/', post]) {
 	});
 }
 
-test('Shift+Tab never hides a link behind the menu', async ({ page, browserName }) => {
-	test.skip(browserName === 'webkit', 'Safari does not Tab to links by default');
+test('Shift+Tab never hides a link behind the menu', async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 800 });
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await page.goto('/');

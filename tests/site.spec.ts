@@ -225,6 +225,14 @@ test('the tagline starts over after its last phrase', async ({ page }) => {
 	await seen('from scratch.');
 });
 
+test('turning reduced motion off does not start a shimmer', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.goto('/');
+	await expect(page.locator('html')).toHaveAttribute('data-still');
+	await page.emulateMedia({ reducedMotion: 'no-preference' });
+	await expect(page.locator('[class$="_ch"]').first()).toHaveCSS('animation-name', /_type$/);
+});
+
 test('the headline shimmer repeats until Escape is pressed', async ({ page }) => {
 	await page.goto('/');
 	const repeats = () =>

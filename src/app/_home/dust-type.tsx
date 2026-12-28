@@ -59,7 +59,12 @@ export function DustType({ phrases, delay = 0 }: Props) {
 		const element = root.current;
 		const page = document.documentElement;
 		// Still set after a visit to a post and back.
-		if ('still' in page.dataset || reducedMotion.matches || !element) return;
+		if ('still' in page.dataset || !element) return;
+		// Without this, turning reduced motion off later would start a shimmer that nothing can stop.
+		if (reducedMotion.matches) {
+			page.dataset.still = '';
+			return;
+		}
 
 		const frames = play(key.split('\n'));
 		const listeners = new AbortController();
@@ -128,7 +133,7 @@ export function DustType({ phrases, delay = 0 }: Props) {
 		document.addEventListener('visibilitychange', update, { signal });
 		document.addEventListener('keydown', (e) => e.key === 'Escape' && finish(), { signal });
 		element.addEventListener('click', finish, { signal });
-		reducedMotion.addEventListener('change', stop, { signal });
+		reducedMotion.addEventListener('change', finish, { signal });
 		update();
 		return stop;
 	}, [key, delay]);

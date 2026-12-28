@@ -71,6 +71,7 @@ export default async function BlogPost({ params }: PageProps<'/blogs/[slug]'>) {
 				type="application/ld+json"
 				dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
 			/>
+			<div className={styles.progress} />
 			<Header current="blogs" />
 			<main
 				id="main"

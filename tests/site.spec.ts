@@ -139,6 +139,15 @@ for (const path of ['/', post]) {
 	});
 }
 
+test('the reading bar fills as a post scrolls', async ({ page }) => {
+	await page.goto(post);
+	const bar = page.locator('[class*="progress"]');
+	const filled = () => bar.evaluate((e) => e.getBoundingClientRect().right / innerWidth);
+	expect(await filled()).toBeLessThanOrEqual(0);
+	await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+	await expect.poll(filled).toBeCloseTo(1, 1);
+});
+
 test('hovering the blog card lifts the card, and only its button lifts the button', async ({
 	page,
 	isMobile

@@ -41,6 +41,9 @@ async function loadPost(slug: string) {
 	if ((hero || share) && !frontmatter.heroAlt) {
 		throw new Error(`${slug} has a hero or share picture, so it needs heroAlt`);
 	}
+	if (/<img\b(?![^>]*\salt=)|!\[\s*\]\(/.test(source)) {
+		throw new Error(`${slug} has a picture in its text without alt`);
+	}
 	const text = source.replace(/^---\n.*?\n---\n/s, '');
 
 	return {

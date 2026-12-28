@@ -128,14 +128,14 @@ test('a blog card on the home page opens its post', async ({ page }) => {
 });
 
 for (const path of ['/', post]) {
-	test(`the footer on ${path} links to every profile`, async ({ page }) => {
+	test(`the footer on ${path} links to every profile and the feed`, async ({ page }) => {
 		await page.goto(path);
 		const footer = page.getByRole('contentinfo');
 		await expect(footer).toContainText(`© ${new Date().getFullYear()} ${site.name}`);
 		const hrefs = await footer
 			.getByRole('link')
 			.evaluateAll((links) => links.map((a) => a.getAttribute('href') ?? ''));
-		expect(hrefs.toSorted()).toEqual(Object.values(site.social).toSorted());
+		expect(hrefs.toSorted()).toEqual(['/rss.xml', ...Object.values(site.social)].toSorted());
 	});
 }
 
@@ -210,6 +210,27 @@ test('unknown addresses get the 404 page', async ({ page }) => {
 	await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
 	await page.getByRole('link', { name: 'Go to the home page' }).click();
 	await expect(page.getByRole('heading', { level: 1, name: site.name })).toBeVisible();
+});
+
+for (const path of ['/', post]) {
+	test(`${path} points to the RSS feed`, async ({ page }) => {
+		await page.goto(path);
+		await expect(page.locator('link[type="application/rss+xml"]')).toHaveAttribute(
+			'href',
+			`${site.url}/rss.xml`
+		);
+	});
+}
+
+test('the RSS feed is valid and lists the post', async ({ page, request }) => {
+	const feed = await (await request.get('/rss.xml')).text();
+	const { root, links } = await page.evaluate((xml) => {
+		const doc = new DOMParser().parseFromString(xml, 'text/xml');
+		const found = [...doc.querySelectorAll('item > link')].map((link) => link.textContent);
+		return { root: doc.documentElement.nodeName, links: found };
+	}, feed);
+	expect(root).toBe('rss');
+	expect(links).toContain(`${site.url}${post}`);
 });
 
 test('sitemap, robots and security headers are served', async ({ request }) => {

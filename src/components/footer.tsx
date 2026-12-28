@@ -1,3 +1,5 @@
+import { RiRssFill } from '@remixicon/react';
+
 import { SocialLinks } from '@/components/social-links';
 import { site } from '@/lib/site';
 
@@ -9,11 +11,21 @@ export function Footer() {
 			<p>
 				© {year} {site.name}
 			</p>
-			{/* Pulled out by the space around the last icon, so the icon meets the column edge. */}
-			<SocialLinks
-				className="-mr-2.5"
-				linkClassName="size-11 transition-colors hover:text-ink"
-			/>
+			{/* Pulled out by the space around the icons, so they meet the column edge. */}
+			<div className="-mx-2.5 flex">
+				<SocialLinks
+					className=""
+					linkClassName="size-11 transition-colors hover:text-ink"
+				/>
+				{/* oxlint-disable-next-line next/no-html-link-for-pages -- the feed is a file, not a page */}
+				<a
+					href="/rss.xml"
+					title="RSS feed"
+					className="grid size-11 place-items-center rounded-full transition-colors hover:text-ink"
+				>
+					<RiRssFill className="size-6" aria-hidden="true" />
+				</a>
+			</div>
 		</footer>
 	);
 }

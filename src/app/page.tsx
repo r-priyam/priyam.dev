@@ -44,6 +44,7 @@ const structuredData = {
 				'@type': 'Person',
 				'name': site.name,
 				'jobTitle': site.role,
+				'worksFor': { '@type': 'Organization', ...site.employer },
 				'description': site.description,
 				'image': `${site.url}${avatar1024.src}`,
 				'url': site.url,
@@ -57,6 +58,15 @@ type Part = string | { text: string; href?: string };
 
 // Plain strings are soft; objects are picked out in the main text colour.
 const about: Part[][] = [
+	[
+		'I currently work at ',
+		{ text: site.employer.name, href: site.employer.url },
+		' (formerly ',
+		{ text: 'SteelEye', href: 'https://www.steel-eye.com/' },
+		'), where I do ',
+		{ text: 'platform engineering' },
+		': building the foundations other engineers rely on.'
+	],
 	[
 		'Give me a tricky problem and I’m happy. Give me a tricky problem and good people to solve it with, and I’m even happier. I love ',
 		{ text: 'building things from scratch' },
@@ -219,7 +229,7 @@ export default function Home() {
 						<p
 							className={`${styles.text} mt-[0.8em] leading-normal font-medium tracking-[-0.01em]`}
 						>
-							{site.role} in Bangalore.
+							I’m {site.name}, a {site.role} in Bangalore.
 						</p>
 						<div
 							className={`${styles.text} mt-[1.8em] space-y-[1em] leading-normal tracking-[-0.01em] text-ink-soft`}

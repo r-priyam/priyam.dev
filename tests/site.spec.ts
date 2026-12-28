@@ -31,6 +31,31 @@ test('navigation follows the section on screen', async ({ page }) => {
 	await expect(page.locator('#about h2')).toBeInViewport();
 });
 
+test('the address follows the section on screen without adding history', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.goto('/');
+	const entries = await page.evaluate(() => history.length);
+	const scrollTo = (id: string) =>
+		page.evaluate((target) => document.getElementById(target)?.scrollIntoView(), id);
+	await scrollTo('about');
+	await expect(page).toHaveURL('/#about');
+	await scrollTo('blogs');
+	await expect(page).toHaveURL('/#blogs');
+	await scrollTo('home');
+	await expect(page).toHaveURL('/');
+	expect(await page.evaluate(() => history.length)).toBe(entries);
+});
+
+test('opening a post after scrolling keeps its address clean', async ({ page }) => {
+	await page.goto('/');
+	await page.evaluate(() => document.getElementById('blogs')?.scrollIntoView());
+	await expect(page).toHaveURL('/#blogs');
+	await page.locator('#blogs h3 a').click();
+	await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
+	await page.waitForTimeout(600);
+	await expect(page).toHaveURL(post);
+});
+
 test('the menu marks Blogs at the end of the page on a tall screen', async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 2400 });
 	await page.goto('/');

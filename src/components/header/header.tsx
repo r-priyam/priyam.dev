@@ -23,19 +23,38 @@ export function Header({ current }: Props) {
 
 	useEffect(() => {
 		const sections = links.map(({ id }) => document.getElementById(id));
-		const onScroll = () => {
+		let timer = 0;
+		const markSection = () => {
 			setScrolled(scrollY > 24);
 			const index = sections.findLastIndex(
 				(s) => s && s.getBoundingClientRect().top <= innerHeight / 3
 			);
 			// On a tall screen the page ends before the last section gets near the top.
 			const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-			setActive(atEnd ? links.length - 1 : Math.max(index, 0));
+			const next = atEnd ? links.length - 1 : Math.max(index, 0);
+			setActive(next);
+			return next;
 		};
-		onScroll();
-		addEventListener('scroll', onScroll, { passive: true });
-		return () => removeEventListener('scroll', onScroll);
-	}, []);
+		const followScroll = () => {
+			const next = markSection();
+			if (current) return;
+			clearTimeout(timer);
+			// Only once the scroll rests: Safari blocks a page that changes its address too often.
+			timer = window.setTimeout(() => {
+				// The page can already be gone: a view transition delays this effect's cleanup.
+				if (!sections[next]?.isConnected) return;
+				const hash = next === 0 ? '' : `#${links[next]?.id}`;
+				if (location.hash === hash) return;
+				history.replaceState(null, '', hash || location.pathname + location.search);
+			}, 150);
+		};
+		markSection();
+		addEventListener('scroll', followScroll, { passive: true });
+		return () => {
+			clearTimeout(timer);
+			removeEventListener('scroll', followScroll);
+		};
+	}, [current]);
 
 	const marked = (id: string, i: number) => {
 		if (current) return id === current ? 'true' : undefined;

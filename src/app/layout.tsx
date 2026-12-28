@@ -1,0 +1,40 @@
+import { GeistSans } from 'geist/font/sans';
+import type { Metadata } from 'next';
+
+import { site } from '@/lib/site';
+
+import './globals.css';
+
+const title = `${site.name} — ${site.role}`;
+
+export const metadata: Metadata = {
+	metadataBase: new URL(site.url),
+	title: { default: title, template: `%s — ${site.name}` },
+	description: site.description,
+	alternates: { canonical: './' },
+	icons: { icon: '/favicon.svg', apple: '/apple-touch-icon.png' },
+	openGraph: {
+		type: 'website',
+		siteName: site.name,
+		url: './',
+		images: { url: '/og.png', width: 1200, height: 630, alt: title }
+	},
+	twitter: { card: 'summary_large_image' }
+};
+
+const themeScript = `try {
+	const theme = localStorage.getItem('theme');
+	if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+} catch {}`;
+
+export default function RootLayout({ children }: LayoutProps<'/'>) {
+	return (
+		// The theme script changes this element before React starts.
+		<html lang="en" className={GeistSans.variable} suppressHydrationWarning>
+			<head>
+				<script dangerouslySetInnerHTML={{ __html: themeScript }} />
+			</head>
+			<body>{children}</body>
+		</html>
+	);
+}

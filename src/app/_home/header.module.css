@@ -1,0 +1,61 @@
+.header::before {
+	content: '';
+	position: fixed;
+	inset: 0 0 auto;
+	height: 5rem;
+	z-index: -1;
+	background: var(--page);
+	border-bottom: 1px solid var(--line);
+	opacity: 0;
+	transition: opacity 0.35s ease;
+}
+
+.header[data-scrolled]::before {
+	opacity: 1;
+}
+
+.link {
+	color: var(--ink-soft);
+}
+
+.link[aria-current] {
+	color: var(--on-ink);
+}
+
+@media (hover: hover) {
+	.link:not([aria-current]):hover {
+		color: var(--ink);
+		background: color-mix(in srgb, var(--ink) 8%, transparent);
+	}
+}
+
+/* Until the script has placed the sliding pill, the active link carries its own background. */
+.nav:not([data-ready]) .link[aria-current] {
+	background: var(--ink);
+}
+
+@media (forced-colors: active) {
+	.link[aria-current] {
+		forced-color-adjust: none;
+		color: HighlightText;
+		background: Highlight;
+	}
+}
+
+.pill {
+	--ease-pill: cubic-bezier(0.16, 1, 0.3, 1);
+	transition:
+		transform 0.45s var(--ease-pill),
+		width 0.45s var(--ease-pill);
+}
+
+.nav:not([data-ready]) .pill {
+	transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pill,
+	.header::before {
+		transition: none;
+	}
+}

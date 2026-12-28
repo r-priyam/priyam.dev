@@ -1,0 +1,17 @@
+{
+	"$schema": "./node_modules/oxfmt/configuration_schema.json",
+	"endOfLine": "lf",
+	"printWidth": 100,
+	"quoteProps": "consistent",
+	"semi": true,
+	"singleQuote": true,
+	"tabWidth": 4,
+	"trailingComma": "none",
+	"useTabs": true,
+	"sortImports": {},
+	"sortTailwindcss": { "stylesheet": "./src/app/globals.css" },
+	"overrides": [
+		{ "files": ["**/*.yml", "**/*.yaml"], "options": { "tabWidth": 2, "useTabs": false } }
+	],
+	"ignorePatterns": ["pnpm-lock.yaml", "next-env.d.ts", ".serena/**"]
+}

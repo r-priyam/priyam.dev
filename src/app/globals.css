@@ -1,0 +1,95 @@
+@import 'tailwindcss';
+
+@custom-variant dark {
+	&:where([data-theme='dark'] *) {
+		@slot;
+	}
+	@media (prefers-color-scheme: dark) {
+		&:where(:root:not([data-theme]) *) {
+			@slot;
+		}
+	}
+}
+
+:root {
+	color-scheme: light dark;
+
+	--ink: light-dark(#161413, #f4f3f1);
+	--ink-soft: light-dark(#3b3a40, #b9b7bd);
+	--on-ink: light-dark(#ffffff, #161413);
+	--pale: light-dark(#747379, #7e7c83);
+	--page: light-dark(#ffffff, #0d0d0c);
+	--surface: light-dark(#f4f4f4, #1a1918);
+	--chip: light-dark(#ffffff, #262524);
+	--line: light-dark(#dddddd99, #ffffff24);
+	--dot: light-dark(#1614134d, #ffffff57);
+	--shadow: light-dark(#16141359, #00000099);
+	--wave-1: light-dark(#5fdc96, #b8f2cf);
+	--wave-2: light-dark(#1fae5b, #96e4b6);
+	--wave-3: light-dark(#0a7d3f, #78d19f);
+	--accent: var(--wave-3);
+
+	--ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+	/* The hero headline from tablet up. Its line is 7.82em wide, and About Me shares that width. */
+	--headline-size: clamp(2.75rem, min(7.4vw, 13svh), 11rem);
+	--headline-width: calc(var(--headline-size) * 7.82);
+	--about-width: min(100vw - 3rem, max(52rem, var(--headline-width)));
+}
+
+:root[data-theme='light'] {
+	color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+	color-scheme: dark;
+}
+
+@theme inline {
+	--font-sans: var(--font-geist-sans);
+	--color-ink: var(--ink);
+	--color-ink-soft: var(--ink-soft);
+	--color-on-ink: var(--on-ink);
+	--color-page: var(--page);
+	--color-surface: var(--surface);
+	--color-chip: var(--chip);
+	--color-line: var(--line);
+	--color-accent: var(--accent);
+}
+
+@layer base {
+	/* Past a 1080p screen, everything sized in rem grows with the window. */
+	html {
+		font-size: clamp(100%, min(0.83vw, 1.48svh), 150%);
+	}
+
+	body {
+		@apply bg-page font-sans text-ink antialiased;
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--ink);
+		outline-offset: 3px;
+	}
+
+	::selection {
+		background: var(--ink);
+		color: var(--on-ink);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		html {
+			scroll-behavior: smooth;
+		}
+	}
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 0.45s;
+	animation-timing-function: ease-in-out;
+}
+
+:root.theme-switching * {
+	transition: none !important;
+}

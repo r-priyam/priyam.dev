@@ -1,0 +1,18 @@
+.card {
+	min-height: calc(100svh - 2rem);
+}
+
+.card::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: radial-gradient(circle, var(--dot) 1.1px, transparent 1.7px) 0 0 / 28px 28px;
+	mask-image: radial-gradient(
+		circle clamp(170px, min(46svh, 50vw), 32rem) at var(--mx, 50%) var(--my, 34%),
+		#000 0%,
+		rgb(0 0 0 / 0.55) 45%,
+		transparent 100%
+	);
+	pointer-events: none;
+}

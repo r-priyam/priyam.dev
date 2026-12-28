@@ -1,0 +1,39 @@
+# priyam.dev
+
+Personal site, built with Next.js and Tailwind CSS and served as static files from Cloudflare Workers.
+
+## Setup
+
+Requires Node 26 and pnpm 12.
+
+```sh
+pnpm install
+pnpm dev
+```
+
+## Commands
+
+| Command          | What it does                            |
+| ---------------- | --------------------------------------- |
+| `pnpm dev`       | Start the dev server                    |
+| `pnpm build`     | Build to `out/`                         |
+| `pnpm preview`   | Serve the built site as Cloudflare does |
+| `pnpm format`    | Format with Oxfmt                       |
+| `pnpm lint`      | Lint with Oxlint                        |
+| `pnpm typecheck` | Generate route types and type-check     |
+| `pnpm check`     | Format check, lint, types and build     |
+| `pnpm test`      | Browser tests against the built site    |
+
+The tests need browsers once: `pnpm exec playwright install chromium webkit`.
+
+## Structure
+
+- `src/app/`: pages, layout, sitemap and global styles
+- `src/app/_home/`: parts used only by the home page
+- `src/components/`: parts shared between pages
+- `src/lib/site.ts`: name, role, description, email and social links
+- `public/_headers`: headers Cloudflare adds to responses
+
+## Commits
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org), plus a `post` type for blog content. Lefthook checks them locally and CI checks the PR title.

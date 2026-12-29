@@ -19,7 +19,7 @@ import { PostLink } from './_home/post-link';
 
 import styles from './page.module.css';
 
-const greeting = `Hi, I'm ${site.name}`;
+const greeting = `Hi, I’m ${site.name}`;
 const { words: headline, caretEndsAt } = typeHeadline(greeting);
 
 const phrases = [
@@ -29,7 +29,7 @@ const phrases = [
 	'engineers build on.',
 	'people rely on.'
 ];
-const secondLine = "I'm also the engineer you want around when they break.";
+const secondLine = 'I’m also the engineer you want around when they break.';
 
 const mail = `mailto:${site.email}`;
 
@@ -72,21 +72,21 @@ const about: Part[][] = [
 		': building the foundations other engineers rely on.'
 	],
 	[
-		"Give me a tricky problem and I'm happy. Give me a tricky problem and good people to solve it with, and I'm even happier. I love ",
+		'Give me a tricky problem and I’m happy. Give me a tricky problem and good people to solve it with, and I’m even happier. I love ',
 		{ text: 'building things from scratch' },
 		', and I ask “but why?” more than is strictly necessary.'
 	],
 	[
-		{ text: "I don't panic, I don't give up easily," },
-		" and I'll happily talk about systems for far\u00A0too\u00A0long."
+		{ text: 'I don’t panic, I don’t give up easily,' },
+		' and I’ll happily talk about systems for far\u00A0too\u00A0long.'
 	],
 	[
-		"Away from the keyboard, I'm usually at the gym or out cycling. A surprising number of bugs get solved there."
+		'Away from the keyboard, I’m usually at the gym or out cycling. A surprising number of bugs get solved there.'
 	],
 	[
 		'Got a tricky problem, or just want to talk shop? ',
 		{ text: 'Say hi', href: mail },
-		". You bring the problem and the dessert, and I'll help you finish both."
+		'. You bring the problem and the dessert, and I’ll help you finish both.'
 	]
 ];
 
@@ -185,7 +185,7 @@ export default async function Home() {
 					<div className="w-(--content-width)">
 						<h2 className="heading">Calm in a crisis, unreasonable about dessert.</h2>
 						<p className="mt-[0.8em] text-copy leading-[1.6] font-medium">
-							I'm {site.name}, a {site.role} in Bangalore.
+							I’m {site.name}, a {site.role} in Bangalore.
 						</p>
 						<div className="mt-[1.8em] space-y-[1.25em] text-copy leading-[1.6] text-ink-soft">
 							{about.map((parts) => (

@@ -61,7 +61,7 @@ const sections = [
 		body: (
 			<p>
 				<a href="https://tools.google.com/dlpage/gaoptout" className="link">
-					Google's opt-out add-on
+					Google’s opt-out add-on
 				</a>{' '}
 				stops Google Analytics in Chrome, Safari, Firefox and Edge. You can also block or
 				delete its cookies in your browser settings. The site works the same either way.

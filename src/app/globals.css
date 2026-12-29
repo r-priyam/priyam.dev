@@ -33,8 +33,8 @@
 	--ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
 
 	--content-width: min(100vw - 3rem, 37.5rem);
-	/* The headline is 7.8em wide, so it fills the column. */
-	--headline-size: min(var(--content-width) / 7.8, 13svh);
+	/* The headline is 7.82em wide, so it fills the column. */
+	--headline-size: min(var(--content-width) / 7.82, 13svh);
 }
 
 :root[data-theme='light'] {

@@ -13,8 +13,8 @@ const links = [
 ] as const;
 
 interface Props {
-	/** The link to mark on a page of its own. On the home page, the mark follows the scroll. */
-	current?: (typeof links)[number]['id'];
+	/** The page this is on, unless it is the home page, where the mark follows the scroll. */
+	current?: 'blogs' | 'privacy';
 }
 
 export function Header({ current }: Props) {

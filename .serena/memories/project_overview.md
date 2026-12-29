@@ -4,6 +4,7 @@ Personal site. Next.js 16 (App Router, static export), React 19, Tailwind CSS v4
 
 - `src/app/layout.tsx`: font, SEO defaults, pre-paint theme script.
 - `src/app/page.tsx`: the home page. Hero, headline and About me are inline; styles in `page.module.css`.
+- `src/app/privacy/page.tsx`: the privacy page. Update its text and date when the analytics or their cookies change.
 - `src/app/_home/`: client components used only by the home page. DustType (tagline whose phrases turn to dust and retype; Escape or a click on the phrase stops it and the headline shimmer by setting `data-still` on `<html>`), PostLink (turns the page to dust, then opens the post).
 - `src/app/not-found.tsx`, `sitemap.ts`, `robots.ts`, `rss.xml/route.ts` (feed of post titles and descriptions).
 - `src/app/globals.css`: colour tokens with `light-dark()`, mapped to Tailwind in `@theme inline`.

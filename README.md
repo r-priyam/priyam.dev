@@ -31,6 +31,7 @@ The tests need a browser once: `pnpm exec playwright install --only-shell chromi
 - `src/app/`: pages, layout, sitemap and global styles
 - `src/app/_home/`: parts used only by the home page
 - `src/app/blogs/[slug]/`: the blog post page
+- `src/app/privacy/`: the privacy page; update it when the analytics change
 - `content/blog/`: one folder per post, with its text and pictures; `my-post/post.mdx` is `/blogs/my-post`
 - `src/components/`: parts shared between pages
 - `src/lib/posts.ts`: loads the posts for the home page, post pages, sitemap and RSS feed

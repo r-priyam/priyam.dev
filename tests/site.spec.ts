@@ -86,7 +86,7 @@ test('Tab continues from the section a menu link opens', async ({ page }) => {
 	await expect(page.locator('#about a').first()).toBeFocused();
 });
 
-for (const path of ['/', post]) {
+for (const path of ['/', post, '/privacy']) {
 	test(`the menu on ${path} stays clear of the content at 200% on a phone`, async ({ page }) => {
 		await page.setViewportSize({ width: 195, height: 422 });
 		await page.goto(path);
@@ -139,15 +139,19 @@ test('a blog card on the home page opens its post', async ({ page }) => {
 	await expect(page.locator('#about h2')).toBeInViewport();
 });
 
-for (const path of ['/', post]) {
-	test(`the footer on ${path} links to every profile and the feed`, async ({ page }) => {
+for (const path of ['/', post, '/privacy']) {
+	test(`the footer on ${path} links to every profile, the feed and the privacy page`, async ({
+		page
+	}) => {
 		await page.goto(path);
 		const footer = page.getByRole('contentinfo');
 		await expect(footer).toContainText(`© ${new Date().getFullYear()} ${site.name}`);
 		const hrefs = await footer
 			.getByRole('link')
 			.evaluateAll((links) => links.map((a) => a.getAttribute('href') ?? ''));
-		expect(hrefs.toSorted()).toEqual(['/rss.xml', ...Object.values(site.social)].toSorted());
+		expect(hrefs.toSorted()).toEqual(
+			['/privacy', '/rss.xml', ...Object.values(site.social)].toSorted()
+		);
 	});
 }
 
@@ -357,7 +361,7 @@ test('sitemap, robots and security headers are served', async ({ request }) => {
 });
 
 for (const theme of ['light', 'dark']) {
-	for (const path of ['/', post]) {
+	for (const path of ['/', post, '/privacy']) {
 		test(`no accessibility problems on ${path} in ${theme} mode`, async ({ page }) => {
 			await page.emulateMedia({ reducedMotion: 'reduce' });
 			await page.addInitScript((value) => localStorage.setItem('theme', value), theme);

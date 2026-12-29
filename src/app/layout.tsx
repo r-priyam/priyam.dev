@@ -1,3 +1,4 @@
+import { GoogleAnalytics } from '@next/third-parties/google';
 import { GeistSans } from 'geist/font/sans';
 import type { Metadata } from 'next';
 
@@ -28,6 +29,9 @@ const themeScript = `try {
 	if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
 } catch {}`;
 
+// Cloudflare sets this branch name, so local runs, tests and previews are not counted.
+const isLiveBuild = process.env.WORKERS_CI_BRANCH === 'main';
+
 export default function RootLayout({ children }: LayoutProps<'/'>) {
 	return (
 		// The theme script changes this element before React starts.
@@ -40,7 +44,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
 			<head>
 				<script dangerouslySetInnerHTML={{ __html: themeScript }} />
 			</head>
-			<body>{children}</body>
+			<body>
+				{children}
+				{isLiveBuild && <GoogleAnalytics gaId={site.analyticsId} />}
+			</body>
 		</html>
 	);
 }

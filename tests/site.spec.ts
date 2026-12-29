@@ -342,6 +342,10 @@ test('the RSS feed is valid and lists the post', async ({ page, request }) => {
 	expect(links).toContain(`${site.url}${post}`);
 });
 
+test('analytics stay out of builds that are not live', async ({ request }) => {
+	expect(await (await request.get('/')).text()).not.toContain(site.analyticsId);
+});
+
 test('sitemap, robots and security headers are served', async ({ request }) => {
 	const sitemap = await (await request.get('/sitemap.xml')).text();
 	expect(sitemap).toContain(`<loc>${site.url}</loc>`);

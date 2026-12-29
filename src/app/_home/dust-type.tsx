@@ -57,9 +57,10 @@ export function DustType({ phrases, delay = 0 }: Props) {
 	useEffect(() => {
 		const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 		const element = root.current;
+		const hero = element?.closest('section');
 		const page = document.documentElement;
 		// Still set after a visit to a post and back.
-		if ('still' in page.dataset || !element) return;
+		if ('still' in page.dataset || !element || !hero) return;
 		// Without this, turning reduced motion off later would start a shimmer that nothing can stop.
 		if (reducedMotion.matches) {
 			page.dataset.still = '';
@@ -113,12 +114,14 @@ export function DustType({ phrases, delay = 0 }: Props) {
 
 		const observer = new IntersectionObserver(([entry]) => {
 			onScreen = entry?.isIntersecting ?? true;
+			hero.toggleAttribute('data-away', !onScreen);
 			update();
 		});
 
 		function stop() {
 			clearTimeout(timer);
 			observer.disconnect();
+			hero?.removeAttribute('data-away');
 			listeners.abort();
 			clearDust();
 			setFrame(null);
@@ -129,7 +132,7 @@ export function DustType({ phrases, delay = 0 }: Props) {
 			stop();
 		}
 
-		observer.observe(element);
+		observer.observe(hero);
 		document.addEventListener('visibilitychange', update, { signal });
 		document.addEventListener('keydown', (e) => e.key === 'Escape' && finish(), { signal });
 		element.addEventListener('click', finish, { signal });

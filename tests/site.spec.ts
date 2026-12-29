@@ -235,6 +235,32 @@ test('turning reduced motion off does not start a shimmer', async ({ page }) => 
 	await expect(page.locator('[class$="_ch"]').first()).toHaveCSS('animation-name', /_type$/);
 });
 
+test('the headline shimmer rests while the hero is off screen', async ({ page }) => {
+	await page.goto('/');
+	const states = () =>
+		page
+			.locator('[class$="_ch"]')
+			.first()
+			.evaluate((e) =>
+				e
+					.getAnimations()
+					.filter((a) => a.effect?.getTiming().iterations === Infinity)
+					.map((a) => a.playState)
+			);
+	const scrollTo = (top: number) =>
+		page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top);
+	await expect.poll(states).toEqual(['running']);
+	await scrollTo(100_000);
+	await expect.poll(states).toEqual(['paused']);
+	await scrollTo(0);
+	await expect.poll(states).toEqual(['running']);
+	await scrollTo(100_000);
+	await expect.poll(states).toEqual(['paused']);
+	await page.keyboard.press('Escape');
+	await expect.poll(states).toEqual([]);
+	await expect(page.locator('[data-away]')).not.toBeAttached();
+});
+
 test('the headline shimmer repeats until Escape is pressed', async ({ page }) => {
 	await page.goto('/');
 	const repeats = () =>

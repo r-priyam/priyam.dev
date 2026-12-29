@@ -294,6 +294,11 @@
 	}
 }
 
+/* Only the shimmer: a paused `type` could leave letters invisible. */
+.hero[data-away] .ch {
+	animation-play-state: running, paused;
+}
+
 @keyframes type {
 	from {
 		opacity: 0;

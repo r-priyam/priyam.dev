@@ -262,6 +262,51 @@ test('a post opens at its top, and the dust leaves nothing behind', async ({ pag
 	await expect(page.locator('#blogs article')).toBeInViewport();
 });
 
+for (const way of ['a menu link', 'Back']) {
+	test(`${way} during the dust keeps the visitor off the post`, async ({ page }) => {
+		await page.goto('/');
+		const menu = page.getByRole('navigation', { name: 'Main' });
+		await menu.getByRole('link', { name: 'Blogs' }).click();
+		await expect(page).toHaveURL('/#blogs');
+		await page.getByText('Read blog').click();
+		const dust = page.locator('body > canvas');
+		await expect(dust).toBeAttached();
+		if (way === 'Back') await page.goBack();
+		else await menu.getByRole('link', { name: 'About me' }).click();
+		await expect(dust).not.toBeAttached({ timeout: 500 });
+		await page.waitForTimeout(1800);
+		expect(new URL(page.url()).pathname).toBe('/');
+	});
+}
+
+test('a menu link also stops a post that is slow to arrive', async ({ page }) => {
+	await page.route(/blogs.*\.txt/, async (route) => {
+		await new Promise((resolve) => setTimeout(resolve, 3500));
+		await route.continue();
+	});
+	await page.goto('/#blogs');
+	await page.getByText('Read blog').click();
+	await page.waitForTimeout(1800);
+	await page
+		.getByRole('navigation', { name: 'Main' })
+		.getByRole('link', { name: 'About me' })
+		.click();
+	await expect(page.locator('body > canvas')).not.toBeAttached({ timeout: 500 });
+	await page.waitForTimeout(3500);
+	await expect(page).toHaveURL('/#about');
+});
+
+test('clicking a card again during the dust opens its post once', async ({ page }) => {
+	await page.goto('/#blogs');
+	const entries = await page.evaluate(() => history.length);
+	await page.getByText('Read blog').click();
+	await page.locator('#blogs h3 a').click();
+	await expect(page.locator('body > canvas')).toHaveCount(1);
+	await expect(page).toHaveURL(post);
+	await page.waitForTimeout(1500);
+	expect(await page.evaluate(() => history.length)).toBe(entries + 1);
+});
+
 test('with reduced motion a post opens without dust', async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await page.goto('/#blogs');

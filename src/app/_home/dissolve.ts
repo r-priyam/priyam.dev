@@ -14,8 +14,14 @@ const GIVE_UP_MS = 5000;
 
 /**
  * Calls `open` once nothing is left to see, and uncovers the page when `isOpen` says the new one is there.
+ * Calls `done` when it starts to uncover. Returns a function that removes the dust at once.
  */
-export function dissolve(origin: Element, open: () => void, isOpen: () => boolean) {
+export function dissolve(
+	origin: Element,
+	open: () => void,
+	isOpen: () => boolean,
+	done: () => void
+) {
 	const canvas = document.createElement('canvas');
 	const context = canvas.getContext('2d');
 	const cover = document.createElement('canvas');
@@ -26,7 +32,8 @@ export function dissolve(origin: Element, open: () => void, isOpen: () => boolea
 	cover.height = Math.ceil(height / CELL);
 	if (!context || !coverContext) {
 		open();
-		return;
+		done();
+		return () => {};
 	}
 
 	const scale = Math.min(devicePixelRatio, 2);
@@ -68,6 +75,7 @@ export function dissolve(origin: Element, open: () => void, isOpen: () => boolea
 	const startedAt = performance.now();
 	let opening = false;
 	let openedAt = Infinity;
+	let frame = 0;
 
 	function draw() {
 		if (!context || !coverContext) return;
@@ -76,7 +84,10 @@ export function dissolve(origin: Element, open: () => void, isOpen: () => boolea
 			opening = true;
 			open();
 		}
-		if (openedAt === Infinity && opening && (isOpen() || now > GIVE_UP_MS)) openedAt = now;
+		if (openedAt === Infinity && opening && (isOpen() || now > GIVE_UP_MS)) {
+			openedAt = now;
+			done();
+		}
 
 		context.setTransform(1, 0, 0, 1, 0, 0);
 		context.clearRect(0, 0, canvas.width, canvas.height);
@@ -101,8 +112,14 @@ export function dissolve(origin: Element, open: () => void, isOpen: () => boolea
 		context.fillStyle = dust;
 		for (const grain of specks) drift(context, grain, now, 2.5);
 
-		if (fade > 0 || now < COVERED_MS + LIFE_MS * SPECK_LIFE) requestAnimationFrame(draw);
+		if (fade > 0 || now < COVERED_MS + LIFE_MS * SPECK_LIFE)
+			frame = requestAnimationFrame(draw);
 		else canvas.remove();
 	}
 	draw();
+
+	return () => {
+		cancelAnimationFrame(frame);
+		canvas.remove();
+	};
 }

@@ -203,6 +203,37 @@ test('the site is dark until the visitor picks light, also after a reload', asyn
 	expect(await scheme()).toBe('dark');
 });
 
+test('the browser bar has the colour of the page', async ({ page }) => {
+	await page.goto('/privacy');
+	const matches = async () => {
+		const bar = page.locator('meta[name="theme-color"]');
+		await expect(bar).toHaveCount(1);
+		const colour = await page.evaluate(() => {
+			const probe = document.createElement('i');
+			probe.style.color = 'var(--page)';
+			document.body.append(probe);
+			const [r = 0, g = 0, b = 0] = getComputedStyle(probe).color.match(/\d+/g)!.map(Number);
+			probe.remove();
+			return `#${[r, g, b].map((n) => n.toString(16).padStart(2, '0')).join('')}`;
+		});
+		await expect(bar).toHaveAttribute('content', colour);
+		return colour;
+	};
+	expect(await matches()).toBe('#0d0d0c');
+	await page.getByRole('button', { name: 'Dark mode' }).click();
+	await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+	expect(await matches()).toBe('#ffffff');
+	await page.reload();
+	expect(await matches()).toBe('#ffffff');
+	await page.goto('/#blogs');
+	await page.getByText('Read blog').click();
+	await expect(page).toHaveURL(post);
+	expect(await matches()).toBe('#ffffff');
+	await page.getByRole('button', { name: 'Dark mode' }).click();
+	await expect(page.locator('html')).not.toHaveAttribute('data-theme');
+	expect(await matches()).toBe('#0d0d0c');
+});
+
 test('the tagline is not left blank after scrolling away and back', async ({ page }) => {
 	await page.goto('/');
 	const phrase = page.locator('[class$="_phrase"]');

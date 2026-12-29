@@ -25,9 +25,22 @@ export const metadata: Metadata = {
 	twitter: { card: 'summary_large_image' }
 };
 
-const themeScript = `try {
-	if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
-} catch {}`;
+// Keep the two colours the same as --page in globals.css. React would add a second theme-color tag next to
+// one that changed before it started, so the script makes the tag itself.
+const themeScript = `{
+	const root = document.documentElement;
+	try {
+		if (localStorage.getItem('theme') === 'light') root.dataset.theme = 'light';
+	} catch {}
+	const bar = document.createElement('meta');
+	bar.name = 'theme-color';
+	const paint = () => {
+		bar.content = root.dataset.theme === 'light' ? '#ffffff' : '#0d0d0c';
+	};
+	paint();
+	document.head.append(bar);
+	new MutationObserver(paint).observe(root, { attributeFilter: ['data-theme'] });
+}`;
 
 // Cloudflare sets this branch name, so local runs, tests and previews are not counted.
 const isLiveBuild = process.env.WORKERS_CI_BRANCH === 'main';

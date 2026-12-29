@@ -43,7 +43,11 @@ async function loadPost(slug: string) {
 	if (/<img\b(?![^>]*\salt=)|!\[\s*\]\(/.test(source)) {
 		throw new Error(`${slug} has a picture in its text without alt`);
 	}
-	const text = source.replace(/^---\n.*?\n---\n/s, '');
+	const prose = source
+		.replace(/^---\n.*?\n---\n/s, '')
+		.replace(/^(?:import|export) .*$/gm, '')
+		.replace(/<[^>]*>|!\[[^\]]*\]\([^)]*\)/g, '');
+	const words = prose.match(/\S*[\p{L}\p{N}]\S*/gu) ?? [];
 
 	return {
 		...frontmatter,
@@ -62,7 +66,7 @@ async function loadPost(slug: string) {
 			year: 'numeric',
 			timeZone: 'UTC'
 		}).format(new Date(frontmatter.date)),
-		minutes: Math.ceil(text.split(/\s+/).length / WORDS_PER_MINUTE)
+		minutes: Math.ceil(words.length / WORDS_PER_MINUTE)
 	};
 }
 

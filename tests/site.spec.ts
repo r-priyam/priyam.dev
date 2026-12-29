@@ -455,6 +455,7 @@ test('analytics stay out of builds that are not live', async ({ request }) => {
 test('sitemap, robots and security headers are served', async ({ request }) => {
 	const sitemap = await (await request.get('/sitemap.xml')).text();
 	expect(sitemap).toContain(`<loc>${site.url}</loc>`);
+	expect(sitemap).toContain(`<loc>${site.url}/privacy</loc>`);
 	expect(sitemap).toContain(`<loc>${site.url}${post}</loc>`);
 	expect(await (await request.get('/robots.txt')).text()).toContain(`${site.url}/sitemap.xml`);
 	const headers = (await request.get('/')).headers();

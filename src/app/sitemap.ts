@@ -7,5 +7,9 @@ export const dynamic = 'force-static';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 	const posts = await getPosts();
-	return [{ url: site.url }, ...posts.map(({ url, date }) => ({ url, lastModified: date }))];
+	return [
+		{ url: site.url },
+		{ url: `${site.url}/privacy` },
+		...posts.map(({ url, date }) => ({ url, lastModified: date }))
+	];
 }

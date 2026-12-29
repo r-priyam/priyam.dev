@@ -72,7 +72,11 @@ const sections = [
 		title: 'Questions',
 		body: (
 			<p>
-				Email me at{' '}
+				The code for this site is open source, and you can read it{' '}
+				<a href={`${site.social.github}/priyam.dev`} className="link">
+					on GitHub
+				</a>
+				. If you have a question or a concern, email me at{' '}
 				<a href={`mailto:${site.email}`} className="link">
 					{site.email}
 				</a>

@@ -42,7 +42,8 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-	.arrive > * {
+	/* The hero paints at once: a fade would delay the largest thing on a phone's screen. */
+	.arrive > :not(img) {
 		animation: arrive 1.2s cubic-bezier(0.25, 0.6, 0.2, 1) calc(var(--step, 3) * 140ms)
 			backwards;
 	}

@@ -15,7 +15,7 @@
 		"test": "playwright test"
 	},
 	"dependencies": {
-		"@mdx-js/loader": "^3.1.1",
+		"@mdx-js/loader": "^3.2.0",
 		"@next/mdx": "^16.5.3",
 		"@next/third-parties": "^16.5.3",
 		"@remixicon/react": "^4.9.0",

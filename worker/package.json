@@ -1,0 +1,14 @@
+{
+	"name": "worker",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"preview": "cf d1 migrations apply 19595c6b-aeed-4a25-9d6f-5ba0e19a07d0 --local --dir migrations && cf build --mode development && vite preview --mode development"
+	},
+	"devDependencies": {
+		"@cloudflare/vite-plugin": "^2.2.3",
+		"@cloudflare/workers-types": "^5.20261229.1",
+		"cf": "^1.4.0",
+		"vite": "^8.4.6"
+	}
+}

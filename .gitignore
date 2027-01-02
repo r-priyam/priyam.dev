@@ -6,6 +6,7 @@ next-env.d.ts
 test-results/
 playwright-report/
 .wrangler/
+.cloudflare/
 .impeccable/
 .env*
 .DS_Store

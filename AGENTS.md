@@ -27,6 +27,7 @@ Personal site: Next.js (App Router, static export), React, Tailwind CSS v4, Type
 
 ## Gotchas
 
+- `worker/` runs only for `/api/*`, and `pnpm dev` does not run it: use `pnpm preview`. Apply a new migration with `pnpm wrangler d1 migrations apply DB --remote` before deploying.
 - The site is a static export: no redirects, headers, proxy or image optimization from Next.js. Headers live in `public/_headers`.
 - `src/assets/avatar-*.webp` are made by hand from `avatar.png`. Remake every size when the portrait changes.
 - `pnpm test` runs against `out/`, so build first.

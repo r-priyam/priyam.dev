@@ -37,6 +37,7 @@ The tests need a browser once: `pnpm exec playwright install --only-shell chromi
 - `src/lib/posts.ts`: loads the posts for the home page, post pages, sitemap and RSS feed
 - `src/lib/site.ts`: name, role, description, email and social links
 - `public/_headers`: headers Cloudflare adds to responses
+- `worker/`: counts the views of each post in a Cloudflare D1 database
 
 ## Commits
 

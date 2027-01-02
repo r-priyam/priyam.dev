@@ -5,8 +5,8 @@ export default defineConfig(({ isPreview, mode }) => ({
 		name: 'priyam-dev',
 		compatibilityDate: '2026-12-01',
 		entrypoint: './index.ts',
-		domains: ['priyam.dev'],
-		// Listing a domain turns this off, and previews need it.
+		domains: ['priyam.dev', { hostname: 'next.priyam.dev', production: false, previews: true }],
+		// Listing a domain turns this off, and previews use it too.
 		workersDev: true,
 		observability: { enabled: false },
 		assets: { notFoundHandling: '404-page', runWorkerFirst: ['/api/*'] },

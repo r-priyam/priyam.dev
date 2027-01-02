@@ -1,0 +1,4 @@
+CREATE TABLE blog_views (
+	slug TEXT PRIMARY KEY,
+	count INTEGER NOT NULL
+) WITHOUT ROWID;

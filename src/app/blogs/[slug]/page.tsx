@@ -8,6 +8,8 @@ import { getPost, getPosts } from '@/lib/posts';
 import { site } from '@/lib/site';
 import { srcSet } from '@/lib/src-set';
 
+import { Views } from './_post/views';
+
 import styles from './page.module.css';
 
 // The Geist package ships real italics but does not load them, and browsers would only slant the text.
@@ -93,6 +95,7 @@ export default async function BlogPost({ params }: PageProps<'/blogs/[slug]'>) {
 									{site.name}
 								</a>{' '}
 								• <time dateTime={date}>{published}</time> • {minutes} min read
+								<Views slug={post.slug} />
 							</p>
 							{series && (
 								<p>

@@ -419,6 +419,63 @@ test('Escape skips the tagline animation to its last phrase', async ({ page }) =
 	);
 });
 
+test('every visit to a post counts once, also after a reload and a return', async ({ page }) => {
+	let visits = 0;
+	await page.route('/api/views/*', async (route) => {
+		visits += 1;
+		await route.fulfill({ json: { views: 56_499 + visits } });
+	});
+	await page.goto(post);
+	await expect(page.getByText('56,500 views')).toBeVisible();
+	await page.reload();
+	await expect(page.getByText('56,501 views')).toBeVisible();
+	await page
+		.getByRole('navigation', { name: 'Main' })
+		.getByRole('link', { name: 'Blogs' })
+		.click();
+	await page.locator('#blogs h3 a').click();
+	await expect(page.getByText('56,502 views')).toBeVisible();
+	await page.evaluate(() =>
+		window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))
+	);
+	await expect(page.getByText('56,503 views')).toBeVisible();
+	expect(visits).toBe(4);
+});
+
+test('the first view reads "1 view"', async ({ page }) => {
+	await page.route('/api/views/*', (route) => route.fulfill({ json: { views: 1 } }));
+	await page.goto(post);
+	await expect(page.getByText(/min read • 1 view$/)).toBeVisible();
+});
+
+test('a post shows no views when counting fails', async ({ page }) => {
+	await page.route('/api/views/*', (route) => route.fulfill({ status: 500 }));
+	const counted = page.waitForResponse(/\/api\/views\//);
+	await page.goto(post);
+	await counted;
+	await page.waitForTimeout(200);
+	await expect(page.getByText(/\d min read$/)).toBeVisible();
+});
+
+test('only real posts are counted, and only by POST', async ({ request }) => {
+	const api = post.replace('/blogs/', '/api/views/');
+	const count = async () => {
+		const body: { views: number } = await (await request.post(api)).json();
+		return body.views;
+	};
+	const before = await count();
+	expect(await count()).toBeGreaterThan(before);
+	expect((await request.get(api)).status()).toBe(405);
+	expect((await request.post('/api/views/nope')).status()).toBe(404);
+});
+
+test('calls from other websites are not counted', async ({ request }) => {
+	const api = post.replace('/blogs/', '/api/views/');
+	const call = (from: string) => request.post(api, { headers: { 'Sec-Fetch-Site': from } });
+	expect((await call('cross-site')).status()).toBe(403);
+	expect((await call('same-origin')).status()).toBe(200);
+});
+
 test('unknown addresses get the 404 page', async ({ page }) => {
 	const response = await page.goto('/nope');
 	expect(response?.status()).toBe(404);

@@ -37,6 +37,11 @@ test('the address follows the section on screen without adding history', async (
 	const entries = await page.evaluate(() => history.length);
 	const scrollTo = (id: string) =>
 		page.evaluate((target) => document.getElementById(target)?.scrollIntoView(), id);
+	// The menu marks a section only once its script runs, and a scroll before that leaves the address alone.
+	await scrollTo('blogs');
+	await expect(
+		page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Blogs' })
+	).toHaveAttribute('aria-current', 'location');
 	await scrollTo('about');
 	await expect(page).toHaveURL('/#about');
 	await scrollTo('blogs');

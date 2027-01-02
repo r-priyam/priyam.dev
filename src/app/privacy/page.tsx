@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 	description: `What ${new URL(site.url).host} collects when you visit, who receives it, and how to opt out.`
 };
 
-const updated = '29 December 2026';
+const updated = '1 January 2027';
 
 const sections = [
 	{
@@ -49,6 +49,15 @@ const sections = [
 					its privacy policy
 				</a>
 				.
+			</p>
+		)
+	},
+	{
+		title: 'View counts',
+		body: (
+			<p>
+				Each time someone opens a blog post, the site adds one to that post’s total. It
+				saves only the total, and nothing about who opened it.
 			</p>
 		)
 	},
